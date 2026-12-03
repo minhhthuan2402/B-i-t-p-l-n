@@ -4,8 +4,10 @@ from uuid import uuid4
 from werkzeug.security import check_password_hash
 from eapp import app, db, vnpay
 from eapp.models import (User, RepairOrder, Regulation, Invoice, Payment,
-                         PartCategory, Part, RegulationChangeHistory, VehicleIntake)
-
+                         PartCategory, Part, RegulationChangeHistory, VehicleIntake, RepairOrderItem)
+from sqlalchemy import func, extract
+from eapp.models import (User, RepairOrder, Regulation, Invoice, Payment,
+                         PartCategory, Part, RegulationChangeHistory, VehicleIntake, Vehicle)
 
 class ApiError(Exception):
     def __init__(self, message, status=400):
@@ -432,3 +434,72 @@ def regulation_to_dict(regulation):
     return {'id': regulation.id, 'vat_rate': str(regulation.vat_rate),
             'max_vehicles_per_day': regulation.max_vehicles_per_day,
             'updated_by_id': regulation.updated_by_id, 'updated_at': regulation.updated_at.isoformat()}
+
+def count_vehicles_by_month(year, month):
+    return (db.session.query(
+                Vehicle.vehicle_type,
+                func.count(VehicleIntake.id)
+            )
+            .join(Vehicle, Vehicle.id == VehicleIntake.vehicle_id)
+            .filter(
+                VehicleIntake.status != 'CANCELLED',
+                extract('year', VehicleIntake.received_at) == year,
+                extract('month', VehicleIntake.received_at) == month
+            )
+            .group_by(Vehicle.vehicle_type)
+            .all())
+def count_vehicles_by_day(year, month, day):
+    return (db.session.query(
+                Vehicle.vehicle_type,
+                func.count(VehicleIntake.id)
+            )
+            .join(Vehicle, Vehicle.id == VehicleIntake.vehicle_id)
+            .filter(
+                VehicleIntake.status != 'CANCELLED',
+                extract('year', VehicleIntake.received_at) == year,
+                extract('month', VehicleIntake.received_at) == month,
+                extract('day', VehicleIntake.received_at) == day
+            )
+            .group_by(Vehicle.vehicle_type)
+            .all())
+
+def revenue_stats(year, month, day=None):
+    query = db.session.query(
+        func.day(Invoice.issued_at),
+        func.sum(Invoice.total_amount)
+    ).filter(
+        Invoice.status == 'PAID',
+        extract('year', Invoice.issued_at) == year,
+        extract('month', Invoice.issued_at) == month
+    )
+    if day:
+        query = query.filter(extract('day', Invoice.issued_at) == day)
+
+    return query.group_by(func.day(Invoice.issued_at)).order_by(func.day(Invoice.issued_at)).all()
+
+
+def load_paid_invoices(year, month, day=None):
+    query = Invoice.query.filter(
+        Invoice.status == 'PAID',
+        extract('year', Invoice.issued_at) == year,
+        extract('month', Invoice.issued_at) == month
+    )
+    if day:
+        query = query.filter(extract('day', Invoice.issued_at) == day)
+
+    return query.order_by(Invoice.issued_at.desc()).all()
+
+
+def common_issues_stats(year, month, day=None):
+    query = db.session.query(
+        RepairOrderItem.service_name,
+        func.count(RepairOrderItem.id)
+    ).join(RepairOrder, RepairOrder.id == RepairOrderItem.repair_order_id).filter(
+        RepairOrder.status != 'CANCELLED',
+        extract('year', RepairOrder.created_at) == year,
+        extract('month', RepairOrder.created_at) == month
+    )
+    if day:
+        query = query.filter(extract('day', RepairOrder.created_at) == day)
+
+    return query.group_by(RepairOrderItem.service_name).order_by(func.count(RepairOrderItem.id).desc()).limit(10).all()

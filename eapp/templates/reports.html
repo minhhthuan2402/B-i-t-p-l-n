@@ -1,3 +1,104 @@
 {% extends 'layout/base.html' %}
 
 {% block title %}Báo cáo{% endblock %}
+
+{% block content %}
+<h3 class="mt-3">
+  {% if mode == 'day' %}
+    Thống kê lượt xe ngày {{ day }}/{{ month }}/{{ year }}
+  {% else %}
+    Thống kê lượt xe tháng {{ month }}/{{ year }}
+  {% endif %}
+</h3>
+
+<form method="get" action="/reports" class="row g-2 mt-2">
+  <div class="col-auto">
+    <select name="mode" class="form-select" onchange="this.form.submit()">
+      {% if mode == 'month' %}
+        <option value="month" selected>Theo tháng</option>
+        <option value="day">Theo ngày</option>
+      {% else %}
+        <option value="month">Theo tháng</option>
+        <option value="day" selected>Theo ngày</option>
+      {% endif %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <input type="number" name="year" value="{{ year }}" class="form-control" placeholder="Năm">
+  </div>
+
+  <div class="col-auto">
+    <select name="month" class="form-select" onchange="this.form.submit()">
+      {% for m in range(1, 13) %}
+        {% if month == m %}
+          <option value="{{ m }}" selected>Tháng {{ m }}</option>
+        {% else %}
+          <option value="{{ m }}">Tháng {{ m }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+  </div>
+
+  {% if mode == 'day' %}
+  <div class="col-auto">
+    <select name="day" class="form-select" onchange="this.form.submit()">
+      {% for d in range(1, 32) %}
+        {% if day == d %}
+          <option value="{{ d }}" selected>Ngày {{ d }}</option>
+        {% else %}
+          <option value="{{ d }}">Ngày {{ d }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">Xem</button>
+  </div>
+</form>
+
+<div class="row mt-4">
+  <div class="col-12 d-flex justify-content-center">
+    <div style="width: 100%; max-width: 500px;">
+      <canvas id="myChart"
+              data-labels='[{% for s in stats %}"{{ s[0] }}"{% if not loop.last %},{% endif %}{% endfor %}]'
+              data-values='[{% for s in stats %}{{ s[1] }}{% if not loop.last %},{% endif %}{% endfor %}]'>
+      </canvas>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  window.onload = function () {
+    const ctx = document.getElementById('myChart');
+    const labels = JSON.parse(ctx.dataset.labels);
+    const data = JSON.parse(ctx.dataset.values);
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: '# Số lượng xe',
+          data: data,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 1,
+              precision: 0
+            }
+          }
+        }
+      }
+    });
+  };
+</script>
+{% endblock %}

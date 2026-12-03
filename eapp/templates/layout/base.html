@@ -1,26 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quản lý trung tâm sửa xe{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
             crossorigin="anonymous"></script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .card-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+        .nav-pills .nav-link {
+            font-size: 14px;
+            border-radius: 8px;
+        }
+        .nav-pills .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+    </style>
 </head>
 <body>
-{% block header %}
-    {% include 'layout/header.html' %}
-{% endblock %}
+<div class="container-fluid">
+    <div class="row">
+        {% block header %}
+            {% include 'layout/header.html' %}
+        {% endblock %}
 
-<section class = "container">
-    {% block content %}{% endblock %}
-</section>
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-0 d-flex flex-column" style="min-height: 100vh;">
+            <header class="bg-white border-bottom px-4 py-2 d-flex justify-content-between align-items-center">
+                <form class="d-flex w-100" style="max-width: 480px;" method="get" action="/">
+                    <div class="input-group bg-light rounded-3 px-2 me-2 border">
+                        <span class="input-group-text bg-transparent border-0 text-secondary">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input class="form-control bg-transparent border-0 shadow-none"
+                               type="text"
+                               placeholder="Tìm kiếm biển số xe, tên khách hàng, số điện thoại..."
+                               name="kw"/>
+                    </div>
+                    <button class="btn btn-primary text-nowrap" type="submit">Tìm</button>
+                </form>
 
-{% block footer %}
-    {% include 'layout/footer.html' %}
-{% endblock %}
+                <div class="d-none d-md-flex align-items-center gap-2">
+                    <span class="badge rounded-pill bg-light text-dark border px-3 py-2 fw-normal">
+                        <span class="text-success me-1">●</span> Hôm nay: {{ today_count|default(0) }} / {{ max_vehicles|default(30) }} xe
+                    </span>
+                    <span class="badge rounded-pill bg-light text-dark border px-3 py-2 fw-normal">
+                        VAT {{ vat_rate|default(10) }}%
+                    </span>
+                </div>
+            </header>
 
-{{ 'active' if request.path == '...' else '' }}
+            <section class="p-4 flex-grow-1">
+                {% block content %}{% endblock %}
+            </section>
+
+            {% block footer %}
+                {% include 'layout/footer.html' %}
+            {% endblock %}
+        </main>
+    </div>
+</div>
 </body>
 </html>

@@ -5,13 +5,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="28861c3c-baae-4087-8835-7ef595a46102" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/B-i-t-p-l-n.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/B-i-t-p-l-n.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eapp/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/dao.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/dao.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/eapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/index.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eapp/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/templates/layout/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/layout/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/templates/layout/footer.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/layout/footer.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/templates/layout/header.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/layout/header.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/templates/reports.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/reports.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -22,7 +24,19 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Python Script" />
+        <option value="HTML File" />
       </list>
+    </option>
+  </component>
+  <component name="FlaskConsoleOptions" custom-start-script="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass">
+    <envs>
+      <env key="FLASK_APP" value="app" />
+    </envs>
+    <option name="myCustomStartScript" value="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass" />
+    <option name="myEnvs">
+      <map>
+        <entry key="FLASK_APP" value="app" />
+      </map>
     </option>
   </component>
   <component name="Git.Settings">
@@ -33,27 +47,112 @@
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;minhhthuan2402&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/minhhthuan2402/B-i-t-p-l-n&quot;,
+    &quot;accountId&quot;: &quot;414c119f-ddeb-47b7-9253-3daf173edd90&quot;
+  }
+}</component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000000300762018" />
+      <entry key="S2" value="1.020224745956932" />
+      <entry key="S5" value="1.3184524853286037" />
+      <entry key="S10" value="1.9707372117427717" />
+      <entry key="S30" value="5.246637896574952" />
+      <entry key="S60" value="8.241085469873703" />
+      <entry key="M2" value="10.648603889423065" />
+      <entry key="M5" value="12.52589972374506" />
+      <entry key="M10" value="13.334780894110402" />
+      <entry key="M15" value="13.897095248024227" />
+      <entry key="M30" value="15.62302355776968" />
+      <entry key="H1" value="18.30907848005162" />
+      <entry key="H2" value="21.08283375156865" />
+      <entry key="H4" value="23.177091568534134" />
+      <entry key="D1" value="25.467518407120167" />
+      <entry key="W1" value="25.922235509633765" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="3.454851551018579E-250" />
+      <entry key="S30" value="7.016865151055407E-84" />
+      <entry key="S60" value="2.648936607594716E-42" />
+      <entry key="M2" value="1.6275554084561042E-21" />
+      <entry key="M5" value="4.837425760921368E-9" />
+      <entry key="M10" value="6.955160502045486E-5" />
+      <entry key="M15" value="0.0016912381670134563" />
+      <entry key="M30" value="0.04112466616294236" />
+      <entry key="H1" value="0.20279217480697406" />
+      <entry key="H2" value="0.45032452165851916" />
+      <entry key="H4" value="0.671062233819278" />
+      <entry key="D1" value="0.935679539857874" />
+      <entry key="W1" value="0.9905474965803033" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="4.880379472284364E-14" />
+      <entry key="MS500" value="0.0021761834056741834" />
+      <entry key="S2" value="0.2352388659547736" />
+      <entry key="S5" value="0.8542603479300944" />
+      <entry key="S10" value="1.6979065420729715" />
+      <entry key="S30" value="5.136487653386995" />
+      <entry key="S60" value="8.180062368835477" />
+      <entry key="M2" value="10.615864784647272" />
+      <entry key="M5" value="12.512128076712477" />
+      <entry key="M10" value="13.327818795274384" />
+      <entry key="M15" value="13.894026355344675" />
+      <entry key="M30" value="15.661629793591082" />
+      <entry key="H1" value="18.51046688492369" />
+      <entry key="H2" value="21.53236706683314" />
+      <entry key="H4" value="23.847721398626213" />
+      <entry key="D1" value="26.403118819770736" />
+      <entry key="W1" value="26.912771497040954" />
+    </decayedShown>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 8
 }</component>
   <component name="ProjectId" id="3M57Bv9f4cH1LQoBPtXZuTe8Iyg" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="1" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python.index.executor&quot;: &quot;Run&quot;,
-    &quot;Python.models.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;dev__duy&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;D:/HOC_TAP/B-i-t-p-l-n&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.index.executor": "Run",
+    "Python.models.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/Admin/Desktop/B-i-t-p-l-n",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable"
   }
-}</component>
+}]]></component>
   <component name="RunManager" selected="Python.index">
     <configuration name="index" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="B-i-t-p-l-n" />
@@ -68,6 +167,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/eapp/index.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -90,6 +192,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/eapp/models.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -109,7 +214,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-9f8e2b94138c-36ea0e71a18c-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-251.26094.141" />
+        <option value="bundled-python-sdk-34611be1ca5a-e0583fc556d1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.7307.206" />
       </set>
     </attachedChunks>
   </component>
@@ -120,8 +225,14 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1794628442412</updated>
+      <workItem from="1795682070445" duration="5764000" />
+      <workItem from="1795781082631" duration="6221000" />
+      <workItem from="1796295972377" duration="6456000" />
     </task>
     <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
     <option name="TAB_STATES">
@@ -145,5 +256,21 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="NONE" type="python-line">
+          <url>file://$PROJECT_DIR$/eapp/index.py</url>
+          <line>331</line>
+          <placement>INTER_LINE</placement>
+          <option name="timeStamp" value="3" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/B_i_t_p_l_n$index.coverage" NAME="index Coverage Results" MODIFIED="1796301656710" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eapp" />
+    <SUITE FILE_PATH="coverage/B_i_t_p_l_n$models.coverage" NAME="models Coverage Results" MODIFIED="1795781603098" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eapp" />
   </component>
 </project>
