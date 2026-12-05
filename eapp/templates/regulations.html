@@ -1,3 +1,123 @@
 {% extends 'layout/base.html' %}
 
 {% block title %}Quy định{% endblock %}
+
+{% block content %}
+<div class="container mt-3">
+    <h3>Quản lý quy định</h3>
+
+    <div id="loginBox" class="card mb-3 d-none">
+        <div class="card-body">
+            <p class="text-danger mb-2">Vui lòng đăng nhập tài khoản Admin:</p>
+            <div class="row g-2">
+                <div class="col-auto">
+                    <input type="text" id="username" class="form-control" placeholder="Tên đăng nhập">
+                </div>
+                <div class="col-auto">
+                    <input type="password" id="password" class="form-control" placeholder="Mật khẩu">
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-primary" onclick="login()">Đăng nhập</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="regBox" class="card d-none">
+        <div class="card-header fw-bold">Cài đặt quy định</div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">Thuế VAT (%)</label>
+                <input type="number" id="vatRate" class="form-control" placeholder="Nhập thuế VAT">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Số xe tối đa mỗi ngày</label>
+                <input type="number" id="maxVehicles" class="form-control" placeholder="Nhập số xe tối đa">
+            </div>
+
+            <button type="button" class="btn btn-success" onclick="save()">Lưu quy định</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    var csrf = "{{ session.get('csrf_token', '') }}";
+    var hasRegulation = false;
+
+    function loadRegulation() {
+        fetch("/api/admin/regulations").then(res => {
+            if (res.status === 401 || res.status === 403) {
+                document.getElementById("regBox").classList.add("d-none");
+                document.getElementById("loginBox").classList.remove("d-none");
+                return null;
+            }
+
+            document.getElementById("loginBox").classList.add("d-none");
+            document.getElementById("regBox").classList.remove("d-none");
+
+            if (res.status === 409) {
+                hasRegulation = false;
+                document.getElementById("vatRate").value = "";
+                document.getElementById("maxVehicles").value = "";
+                return null;
+            }
+            return res.json();
+        }).then(res => {
+            if (!res || !res.data) return;
+            hasRegulation = true;
+            document.getElementById("vatRate").value = res.data.vat_rate;
+            document.getElementById("maxVehicles").value = res.data.max_vehicles_per_day;
+        });
+    }
+
+    function login() {
+        var u = document.getElementById("username").value;
+        var p = document.getElementById("password").value;
+
+        fetch("/api/auth/login", {
+            method: "post",
+            body: JSON.stringify({ username: u, password: p }),
+            headers: { "Content-Type": "application/json" }
+        }).then(res => res.json()).then(data => {
+            if (data.error) {
+                alert(data.error);
+            } else {
+                csrf = data.csrf_token;
+                document.getElementById("loginBox").classList.add("d-none");
+                loadRegulation();
+            }
+        });
+    }
+
+    function save() {
+        var vat = document.getElementById("vatRate").value;
+        var maxVehicles = document.getElementById("maxVehicles").value;
+        var method = hasRegulation ? "patch" : "post";
+
+        fetch("/api/admin/regulations", {
+            method: method,
+            body: JSON.stringify({
+                vat_rate: vat,
+                max_vehicles_per_day: Number(maxVehicles)
+            }),
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrf
+            }
+         }).then(res => res.json()).then(res => {
+            if (res.error) {
+                alert(res.error);
+            } else {
+                hasRegulation = true;
+                alert("Đã lưu quy định!");
+                location.reload();
+            }
+        });
+    }
+
+    window.onload = function() {
+        loadRegulation();
+    };
+</script>
+{% endblock %}
