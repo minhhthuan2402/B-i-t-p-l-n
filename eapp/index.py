@@ -259,13 +259,99 @@ def repair_intake():
 def create_ticket():
     return render_template('create-ticket.html')
 
-@app.route('/reports')
-def reports():
-    return render_template('reports.html')
+@app.route('/invoices')
+def invoices_view():
+    return render_template('invoices.html')
+
 
 @app.route('/regulations')
 def regulations():
     return render_template('regulations.html')
+
+
+@app.route('/reports')
+def reports():
+    current = dao.now()
+    tab = request.args.get('tab', 'revenue')
+    mode = request.args.get('mode', 'month')
+    year = request.args.get('year', current.year, type=int)
+    month = request.args.get('month', current.month, type=int)
+    day = request.args.get('day', current.day, type=int)
+    day_filter = day if mode == 'day' else None
+
+    invoices = []
+    if tab == 'vehicles':
+        if mode == 'day':
+            stats = dao.count_vehicles_by_day(year, month, day)
+        else:
+            stats = dao.count_vehicles_by_month(year, month)
+    elif tab == 'issues':
+        stats = dao.common_issues_stats(year, month, day_filter)
+    else:
+        stats = dao.revenue_stats(year, month, day_filter)
+        invoices = dao.load_paid_invoices(year, month, day_filter)
+
+    return render_template('reports.html', tab=tab, stats=stats, invoices=invoices,
+                           mode=mode, year=year, month=month, day=day)
+@app.route('/api/reports/revenue')
+@admin_required
+def api_report_revenue():
+    current = dao.now()
+    mode = request.args.get('mode', 'month')
+    year = request.args.get('year', current.year, type=int)
+    month = request.args.get('month', current.month, type=int)
+    day = request.args.get('day', current.day, type=int) if mode == 'day' else None
+
+    chart = dao.revenue_stats(year, month, day)
+    invoices = dao.load_paid_invoices(year, month, day)
+
+    return jsonify(
+        chart=[{'label': 'Ngày ' + str(r[0]), 'value': float(r[1])} for r in chart],
+        invoices=[dao.invoice_to_dict(inv) for inv in invoices]
+    )
+
+
+@app.route('/api/reports/vehicle-types')
+@admin_required
+def api_report_vehicle_types():
+    current = dao.now()
+    mode = request.args.get('mode', 'month')
+    year = request.args.get('year', current.year, type=int)
+    month = request.args.get('month', current.month, type=int)
+    day = request.args.get('day', current.day, type=int)
+
+    if mode == 'day':
+        rows = dao.count_vehicles_by_day(year, month, day)
+    else:
+        rows = dao.count_vehicles_by_month(year, month)
+
+    return jsonify(data=[{'label': r[0], 'value': r[1]} for r in rows])
+
+
+@app.route('/api/reports/common-issues')
+@admin_required
+def api_report_common_issues():
+    current = dao.now()
+    mode = request.args.get('mode', 'month')
+    year = request.args.get('year', current.year, type=int)
+    month = request.args.get('month', current.month, type=int)
+    day = request.args.get('day', current.day, type=int) if mode == 'day' else None
+
+    rows = dao.common_issues_stats(year, month, day)
+    return jsonify(data=[{'label': r[0], 'value': r[1]} for r in rows])
+
+@app.context_processor
+def common_responses():
+    try:
+        reg = dao.get_current_regulation()
+        cap = dao.get_intake_capacity()
+        return {
+            'today_count': cap['received_count'],
+            'max_vehicles': reg.max_vehicles_per_day,
+            'vat_rate': reg.vat_rate
+        }
+    except dao.ApiError:
+        return {}
 
 if __name__ == '__main__':
     with app.app_context():

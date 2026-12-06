@@ -1,3 +1,182 @@
 {% extends 'layout/base.html' %}
 
 {% block title %}Báo cáo{% endblock %}
+
+{% block content %}
+<ul class="nav nav-tabs mt-3">
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'revenue' %}active{% endif %}"
+       href="/reports?tab=revenue&mode={{ mode }}&year={{ year }}&month={{ month }}&day={{ day }}">
+      Thống kê doanh thu
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'vehicles' %}active{% endif %}"
+       href="/reports?tab=vehicles&mode={{ mode }}&year={{ year }}&month={{ month }}&day={{ day }}">
+      Tỉ lệ các loại xe
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if tab == 'issues' %}active{% endif %}"
+       href="/reports?tab=issues&mode={{ mode }}&year={{ year }}&month={{ month }}&day={{ day }}">
+      Lỗi thường gặp
+    </a>
+  </li>
+</ul>
+
+<h3 class="mt-3">
+  {% if tab == 'vehicles' %}Tỉ lệ các loại xe
+  {% elif tab == 'issues' %}Lỗi thường gặp
+  {% else %}Thống kê doanh thu
+  {% endif %}
+  {% if mode == 'day' %}ngày {{ day }}/{{ month }}/{{ year }}
+  {% else %}tháng {{ month }}/{{ year }}
+  {% endif %}
+</h3>
+
+<form method="get" action="/reports" class="row g-2 mt-2">
+  <input type="hidden" name="tab" value="{{ tab }}">
+
+  <div class="col-auto">
+    <select name="mode" class="form-select" onchange="this.form.submit()">
+      <option value="month" {% if mode == 'month' %}selected{% endif %}>Theo tháng</option>
+      <option value="day" {% if mode == 'day' %}selected{% endif %}>Theo ngày</option>
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <input type="number" name="year" value="{{ year }}" class="form-control" placeholder="Năm">
+  </div>
+
+  <div class="col-auto">
+    <select name="month" class="form-select" onchange="this.form.submit()">
+      {% for m in range(1, 13) %}
+      <option value="{{ m }}" {% if month == m %}selected{% endif %}>Tháng {{ m }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {% if mode == 'day' %}
+  <div class="col-auto">
+    <select name="day" class="form-select" onchange="this.form.submit()">
+      {% for d in range(1, 32) %}
+      <option value="{{ d }}" {% if day == d %}selected{% endif %}>Ngày {{ d }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">Xem</button>
+  </div>
+</form>
+
+{% if stats %}
+  {% if tab == 'revenue' %}
+  <div class="row mt-4 justify-content-center">
+    <div class="col-md-8">
+      <canvas id="myChart"></canvas>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <table class="table table-bordered table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>MÃ HĐ</th>
+          <th>NGÀY THU</th>
+          <th>BIỂN SỐ</th>
+          <th class="text-end">TIỀN CÔNG</th>
+          <th class="text-end">TIỀN LINH KIỆN</th>
+          <th class="text-end">VAT</th>
+          <th class="text-end">TỔNG TIỀN</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td>#HD{{ inv.id }}</td>
+          <td>{{ inv.issued_at.strftime('%d/%m/%Y') }}</td>
+          <td>{{ inv.repair_order.intake.vehicle.license_plate }}</td>
+          <td class="text-end">{{ "{:,.0f}".format(inv.labor_cost) }} đ</td>
+          <td class="text-end">{{ "{:,.0f}".format(inv.parts_cost) }} đ</td>
+          <td class="text-end">{{ "{:,.0f}".format(inv.vat_amount) }} đ</td>
+          <td class="text-end"><b>{{ "{:,.0f}".format(inv.total_amount) }} đ</b></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="row mt-4">
+    <div class="col-md-5">
+      <table class="table table-bordered">
+        <thead class="table-light">
+          <tr>
+            <th>{% if tab == 'vehicles' %}Loại xe{% else %}Tên lỗi / Dịch vụ{% endif %}</th>
+            <th>{% if tab == 'vehicles' %}Số lượng{% else %}Số lần{% endif %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in stats %}
+          <tr>
+            <td>{{ s[0] }}</td>
+            <td>{{ s[1] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col-md-7">
+      <div style="max-width: 450px; margin: 0 auto;">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+{% else %}
+<div class="alert alert-warning mt-4">Không có dữ liệu!</div>
+{% endif %}
+
+{% if stats %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  let labels = [];
+  let data = [];
+
+  {% for s in stats %}
+    {% if tab == 'revenue' %}
+    labels.push('Ngày {{ s[0] }}');
+    {% else %}
+    labels.push('{{ s[0] }}');
+    {% endif %}
+    data.push({{ s[1] }});
+  {% endfor %}
+
+  window.onload = function() {
+    const ctx = document.getElementById('myChart');
+
+    new Chart(ctx, {
+      type: '{{ "pie" if tab == "vehicles" else "bar" }}',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: '{% if tab == "revenue" %}Doanh thu (VNĐ){% elif tab == "vehicles" %}Số lượng xe{% else %}Số lần sửa{% endif %}',
+          data: data,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        {% if tab != 'vehicles' %}
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+        {% endif %}
+      }
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}
