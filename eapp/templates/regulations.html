@@ -1,123 +1,76 @@
 {% extends 'layout/base.html' %}
-
-{% block title %}Quy định{% endblock %}
-
+{% block title %}Quản lý quy định{% endblock %}
 {% block content %}
-<div class="container mt-3">
-    <h3>Quản lý quy định</h3>
-
-    <div id="loginBox" class="card mb-3 d-none">
-        <div class="card-body">
-            <p class="text-danger mb-2">Vui lòng đăng nhập tài khoản Admin:</p>
-            <div class="row g-2">
-                <div class="col-auto">
-                    <input type="text" id="username" class="form-control" placeholder="Tên đăng nhập">
-                </div>
-                <div class="col-auto">
-                    <input type="password" id="password" class="form-control" placeholder="Mật khẩu">
-                </div>
-                <div class="col-auto">
-                    <button type="button" class="btn btn-primary" onclick="login()">Đăng nhập</button>
-                </div>
-            </div>
-        </div>
+<h3>Quản lý quy định</h3>
+{% set required_role = 'ADMIN' %}
+{% if not current_user.is_authenticated or current_user.role != required_role or current_user.status != 'ACTIVE' %}
+    {% include 'layout/api-login.html' %}
+{% else %}
+<div id="adminWorkspace">
+    <div id="adminMessage" class="alert d-none" role="alert"></div>
+    <div class="d-flex flex-wrap gap-2 my-3">
+        <button class="btn btn-primary" data-admin-tab="rules">VAT &amp; tiếp nhận</button>
+        <button class="btn btn-outline-primary" data-admin-tab="categories">Danh mục linh kiện</button>
+        <button class="btn btn-outline-primary" data-admin-tab="parts">Linh kiện &amp; đơn giá</button>
+        <button class="btn btn-outline-primary" data-admin-tab="history">Lịch sử quy định</button>
+        <button id="adminReload" class="btn btn-outline-secondary ms-auto">Tải lại</button>
     </div>
-
-    <div id="regBox" class="card d-none">
-        <div class="card-header fw-bold">Cài đặt quy định</div>
-        <div class="card-body">
-            <div class="mb-3">
-                <label class="form-label">Thuế VAT (%)</label>
-                <input type="number" id="vatRate" class="form-control" placeholder="Nhập thuế VAT">
+    <section data-admin-panel="rules" class="card"><div class="card-body">
+        <p id="regulationState" class="text-muted">Đang tải quy định…</p>
+        <form id="ruleForm"><fieldset id="ruleFields" disabled>
+            <div class="row g-3">
+                <div class="col-md-6"><label for="vatRate" class="form-label">Thuế VAT (%)</label><input id="vatRate" type="number" class="form-control" min="0" max="100" step="0.01" required></div>
+                <div class="col-md-6"><label for="maxVehicles" class="form-label">Số xe tối đa mỗi ngày</label><input id="maxVehicles" type="number" class="form-control" min="1" max="2147483647" step="1" required></div>
             </div>
-
-            <div class="mb-3">
-                <label class="form-label">Số xe tối đa mỗi ngày</label>
-                <input type="number" id="maxVehicles" class="form-control" placeholder="Nhập số xe tối đa">
+            <p class="small text-muted mt-3">VAT mới áp dụng cho hóa đơn lập sau khi lưu. Hóa đơn cũ giữ nguyên số tiền.</p>
+            <button class="btn btn-success" type="submit">Lưu quy định</button>
+        </fieldset></form>
+        <div id="intakeCapacity" class="mt-3" role="status"></div>
+    </div></section>
+    <section data-admin-panel="categories" class="d-none">
+        <form id="categorySearch" class="d-flex flex-wrap gap-2 mb-3">
+            <input id="categoryKeyword" class="form-control w-auto" placeholder="Tên danh mục" aria-label="Tìm danh mục">
+            <select id="categoryStatus" class="form-select w-auto" aria-label="Trạng thái danh mục"><option value="">Tất cả trạng thái</option value="ACTIVE">Đang dùng</option><option value="INACTIVE">Đã ngừng</option></select>
+            <button class="btn btn-outline-primary">Tìm</button><button id="newCategory" type="button" class="btn btn-primary">Thêm danh mục</button>
+        </form>
+        <div class="table-responsive"><table class="table table-bordered bg-white"><thead><tr><th>Tên</th><th>Mô tả</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="categoryRows"></tbody></table></div>
+        <div class="d-flex gap-3 align-items-center mb-3"><button id="categoryPrev" class="btn btn-sm btn-outline-primary" disabled>Trước</button><span id="categoryPage">Trang 1</span><button id="categoryNext" class="btn btn-sm btn-outline-primary" disabled>Sau</button></div>
+        <form id="categoryForm" class="card d-none"><fieldset class="card-body">
+            <h5 id="categoryFormTitle">Thêm danh mục</h5><input id="categoryId" type="hidden">
+            <label for="categoryName" class="form-label">Tên danh mục</label><input id="categoryName" class="form-control mb-2" maxlength="120" required>
+            <label for="categoryDescription" class="form-label">Mô tả</label><textarea id="categoryDescription" class="form-control mb-2" maxlength="255"></textarea>
+            <label for="categoryState" class="form-label">Trạng thái</label><select id="categoryState" class="form-select mb-3"><option value="ACTIVE">Đang dùng</option><option value="INACTIVE">Đã ngừng</option></select>
+            <button class="btn btn-success">Lưu danh mục</button><button type="button" class="btn btn-outline-secondary" data-close="categoryForm">Đóng</button>
+        </fieldset></form>
+    </section>
+    <section data-admin-panel="parts" class="d-none">
+        <form id="partSearch" class="d-flex flex-wrap gap-2 mb-3">
+            <input id="partKeyword" class="form-control w-auto" placeholder="Tên linh kiện" aria-label="Tìm linh kiện">
+            <select id="partCategoryFilter" class="form-select w-auto" aria-label="Lọc theo danh mục"><option value="">Tất cả danh mục</option></select>
+            <select id="partStatus" class="form-select w-auto" aria-label="Trạng thái linh kiện"><option value="">Tất cả trạng thái</option><option value="true">Đang dùng</option><option value="false">Đã ngừng</option></select>
+            <button class="btn btn-outline-primary">Tìm</button><button id="newPart" type="button" class="btn btn-primary">Thêm linh kiện</button>
+        </form>
+        <div class="table-responsive"><table class="table table-bordered bg-white"><thead><tr><th>Linh kiện</th><th>Danh mục</th><th>Đơn giá</th><th>Tồn kho</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="partRows"></tbody></table></div>
+        <div class="d-flex gap-3 align-items-center mb-3"><button id="partPrev" class="btn btn-sm btn-outline-primary" disabled>Trước</button><span id="partPage">Trang 1</span><button id="partNext" class="btn btn-sm btn-outline-primary" disabled>Sau</button></div>
+        <form id="partForm" class="card d-none"><fieldset class="card-body">
+            <h5 id="partFormTitle">Thêm linh kiện</h5><input id="partId" type="hidden">
+            <div class="row g-3">
+                <div class="col-md-6"><label for="partName" class="form-label">Tên linh kiện</label><input id="partName" class="form-control" maxlength="150" required></div>
+                <div class="col-md-6"><label for="partCategory" class="form-label">Danh mục</label><select id="partCategory" class="form-select" required></select></div>
+                <div class="col-md-6"><label for="partPrice" class="form-label">Đơn giá (VND)</label><input id="partPrice" type="number" class="form-control" min="0" max="9999999999999.99" step="0.01" required></div>
+                <div class="col-md-6"><label for="partStock" class="form-label">Số lượng tồn kho</label><input id="partStock" type="number" class="form-control" min="0" max="2147483647" step="1" required></div>
+                <div class="col-md-6"><label for="partImage" class="form-label">URL hình ảnh (tùy chọn)</label><input id="partImage" type="url" class="form-control" maxlength="255"></div>
+                <div class="col-md-6"><label for="partActive" class="form-label">Trạng thái</label><select id="partActive" class="form-select"><option value="true">Đang dùng</option><option value="false">Đã ngừng</option></select></div>
             </div>
-
-            <button type="button" class="btn btn-success" onclick="save()">Lưu quy định</button>
-        </div>
-    </div>
+            <p class="text-muted small mt-3">Thay đổi đơn giá không sửa giá linh kiện đã ghi trên phiếu sửa chữa cũ.</p>
+            <button class="btn btn-success">Lưu linh kiện</button><button type="button" class="btn btn-outline-secondary" data-close="partForm">Đóng</button>
+        </fieldset></form>
+    </section>
+    <section data-admin-panel="history" class="d-none">
+        <div class="table-responsive"><table class="table table-bordered bg-white"><thead><tr><th>Thời gian (VN)</th><th>Người sửa (ID)</th><th>Quy định</th><th>Giá trị cũ</th><th>Giá trị mới</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+        <div class="d-flex gap-3 align-items-center"><button id="historyPrev" class="btn btn-sm btn-outline-primary" disabled>Trước</button><span id="historyPage">Trang 1</span><button id="historyNext" class="btn btn-sm btn-outline-primary" disabled>Sau</button></div>
+    </section>
 </div>
-
-<script>
-    var csrf = "{{ session.get('csrf_token', '') }}";
-    var hasRegulation = false;
-
-    function loadRegulation() {
-        fetch("/api/admin/regulations").then(res => {
-            if (res.status === 401 || res.status === 403) {
-                document.getElementById("regBox").classList.add("d-none");
-                document.getElementById("loginBox").classList.remove("d-none");
-                return null;
-            }
-
-            document.getElementById("loginBox").classList.add("d-none");
-            document.getElementById("regBox").classList.remove("d-none");
-
-            if (res.status === 409) {
-                hasRegulation = false;
-                document.getElementById("vatRate").value = "";
-                document.getElementById("maxVehicles").value = "";
-                return null;
-            }
-            return res.json();
-        }).then(res => {
-            if (!res || !res.data) return;
-            hasRegulation = true;
-            document.getElementById("vatRate").value = res.data.vat_rate;
-            document.getElementById("maxVehicles").value = res.data.max_vehicles_per_day;
-        });
-    }
-
-    function login() {
-        var u = document.getElementById("username").value;
-        var p = document.getElementById("password").value;
-
-        fetch("/api/auth/login", {
-            method: "post",
-            body: JSON.stringify({ username: u, password: p }),
-            headers: { "Content-Type": "application/json" }
-        }).then(res => res.json()).then(data => {
-            if (data.error) {
-                alert(data.error);
-            } else {
-                csrf = data.csrf_token;
-                document.getElementById("loginBox").classList.add("d-none");
-                loadRegulation();
-            }
-        });
-    }
-
-    function save() {
-        var vat = document.getElementById("vatRate").value;
-        var maxVehicles = document.getElementById("maxVehicles").value;
-        var method = hasRegulation ? "patch" : "post";
-
-        fetch("/api/admin/regulations", {
-            method: method,
-            body: JSON.stringify({
-                vat_rate: vat,
-                max_vehicles_per_day: Number(maxVehicles)
-            }),
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-Token": csrf
-            }
-         }).then(res => res.json()).then(res => {
-            if (res.error) {
-                alert(res.error);
-            } else {
-                hasRegulation = true;
-                alert("Đã lưu quy định!");
-                location.reload();
-            }
-        });
-    }
-
-    window.onload = function() {
-        loadRegulation();
-    };
-</script>
+<script src="{{ url_for('static', filename='js/regulations.js') }}" defer></script>
+{% endif %}
 {% endblock %}

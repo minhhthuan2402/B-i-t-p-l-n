@@ -1,0 +1,13 @@
+<div class="card my-3" style="max-width: 520px;"><div class="card-body">
+    <h5>Đăng nhập để tiếp tục</h5>
+    <p>Chức năng này dành cho {{ 'thu ngân' if required_role == 'CASHIER' else 'quản trị viên' }}.</p>
+    {% if current_user.is_authenticated %}<p class="text-warning">Tài khoản hiện tại không có quyền hoặc đã bị khóa.</p>{% endif %}
+    <form id="apiLoginForm">
+        <label for="username" class="form-label">Tên đăng nhập</label>
+        <input id="username" name="username" class="form-control mb-3" autocomplete="username" required>
+        <label for="password" class="form-label">Mật khẩu</label>
+        <input id="password" name="password" type="password" class="form-control mb-3" autocomplete="current-password" required>
+        <button class="btn btn-primary" type="submit">Đăng nhập</button>
+        <div id="loginError" class="text-danger mt-2" role="alert"></div>
+    </form>
+</div></div>

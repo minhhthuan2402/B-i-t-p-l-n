@@ -1,7 +1,78 @@
 import hashlib
 import hmac
+import json
+from uuid import uuid4
+from urllib.request import Request, urlopen
+from urllib.error import URLError
 from urllib.parse import urlencode
 from eapp import app
+
+
+class QueryError(Exception):
+    pass
+
+
+QUERY_REQUEST_FIELDS = ('vnp_RequestId', 'vnp_Version', 'vnp_Command', 'vnp_TmnCode',
+                        'vnp_TxnRef', 'vnp_TransactionDate', 'vnp_CreateDate', 'vnp_IpAddr', 'vnp_OrderInfo')
+QUERY_RESPONSE_FIELDS = ('vnp_ResponseId', 'vnp_Command', 'vnp_ResponseCode', 'vnp_Message',
+                         'vnp_TmnCode', 'vnp_TxnRef', 'vnp_Amount', 'vnp_BankCode', 'vnp_PayDate',
+                         'vnp_TransactionNo', 'vnp_TransactionType', 'vnp_TransactionStatus', 'vnp_OrderInfo')
+
+
+def query_signature(data, fields):
+    value = '|'.join(str(data.get(key, '') if data.get(key) is not None else '') for key in fields)
+    return hmac.new(app.config['VNPAY_HASH_SECRET'].encode('utf-8'), value.encode('utf-8'), hashlib.sha512).hexdigest()
+
+
+def query_transaction(reference, created_at, ip_address, query_time):
+    if not check_config() or not app.config.get('VNPAY_API_URL'):
+        raise QueryError('Chưa cấu hình API đối soát VNPAY.')
+    payload = {
+        'vnp_RequestId': uuid4().hex, 'vnp_Version': '2.1.0', 'vnp_Command': 'querydr',
+        'vnp_TmnCode': app.config['VNPAY_TMN_CODE'], 'vnp_TxnRef': reference,
+        'vnp_TransactionDate': created_at.strftime('%Y%m%d%H%M%S'),
+        'vnp_CreateDate': query_time.strftime('%Y%m%d%H%M%S'), 'vnp_IpAddr': ip_address,
+        'vnp_OrderInfo': 'Kiem tra giao dich ' + reference
+    }
+    payload['vnp_SecureHash'] = query_signature(payload, QUERY_REQUEST_FIELDS)
+    request = Request(app.config['VNPAY_API_URL'], data=json.dumps(payload).encode('utf-8'),
+                      headers={'Content-Type': 'application/json'}, method='POST')
+    try:
+        with urlopen(request, timeout=8) as response:
+            data = json.loads(response.read(65536).decode('utf-8'))
+    except (URLError, TimeoutError, OSError, ValueError) as error:
+        raise QueryError('Không truy vấn được VNPAY. Chưa có xác nhận thanh toán; hãy thử đối soát lại.') from error
+    if not isinstance(data, dict):
+        raise QueryError('VNPAY trả dữ liệu đối soát không hợp lệ.')
+    
+    if data.get('vnp_ResponseCode') != '00':
+        code = str(data.get('vnp_ResponseCode', 'unknown'))
+        message = str(data.get('vnp_Message', ''))
+
+        app.logger.warning(
+            "VNPAY querydr failed: code=%s, message=%s, txn_ref=%s",
+            code,
+            message,
+            reference
+        )
+
+        raise QueryError(
+            f'VNPAY querydr lỗi {code}: {message}. '
+            'Không thay đổi trạng thái thanh toán.'
+        )
+    received_hash = str(data.get('vnp_SecureHash', '')).encode('utf-8')
+    fields = QUERY_RESPONSE_FIELDS
+    if 'vnp_PromotionCode' in data or 'vnp_PromotionAmount' in data:
+        fields += ('vnp_PromotionCode', 'vnp_PromotionAmount')
+    valid = hmac.compare_digest(query_signature(data, fields).encode('utf-8'), received_hash)
+    # Mot so phien ban gateway ky them hai truong promotion rong du khong tra key.
+    if not valid and fields == QUERY_RESPONSE_FIELDS:
+        valid = hmac.compare_digest(query_signature(data, fields + ('vnp_PromotionCode', 'vnp_PromotionAmount')).encode('utf-8'), received_hash)
+    if not valid:
+        raise QueryError('Chữ ký kết quả đối soát VNPAY không hợp lệ.')
+    if data.get('vnp_Command') != 'querydr' or data.get('vnp_TmnCode') != app.config['VNPAY_TMN_CODE'] or data.get('vnp_TxnRef') != reference or data.get('vnp_TransactionType') != '01':
+        raise QueryError('Kết quả đối soát không khớp giao dịch thanh toán.')
+    return {key: str(value) if value is not None else '' for key, value in data.items()}
 
 
 def check_config():

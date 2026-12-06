@@ -5,9 +5,9 @@ from werkzeug.security import check_password_hash
 from eapp import app, db, vnpay
 from eapp.models import (User, RepairOrder, Regulation, Invoice, Payment,
                          PartCategory, Part, RegulationChangeHistory, VehicleIntake, RepairOrderItem)
-from sqlalchemy import func, extract
+from sqlalchemy import func, extract, or_
 from eapp.models import (User, RepairOrder, Regulation, Invoice, Payment,
-                         PartCategory, Part, RegulationChangeHistory, VehicleIntake, Vehicle)
+                         PartCategory, Part, RegulationChangeHistory, VehicleIntake, Vehicle, Customer)
 
 class ApiError(Exception):
     def __init__(self, message, status=400):
@@ -35,9 +35,13 @@ def authenticate(username, password):
 
 # DTO ROLE THU NGAN
 
-def load_repair_orders(page=1):
+def load_repair_orders(page=1, kw=None):
     query = RepairOrder.query.filter(RepairOrder.status == 'COMPLETED',
                                     ~RepairOrder.invoice.has())
+    if kw:
+        query = query.join(VehicleIntake).join(Vehicle).join(Customer).filter(or_(
+            Vehicle.license_plate.contains(kw.strip()), Customer.full_name.contains(kw.strip()),
+            Customer.phone_number.contains(kw.strip())))
     return query.order_by(RepairOrder.id.desc()).offset((page - 1) * 20).limit(20).all()
 
 
@@ -88,22 +92,48 @@ def create_invoice(repair_order_id, cashier_id):
     return invoice, True
 
 
-def load_invoices(status=None, page=1):
+def load_invoices(status=None, page=1, kw=None):
     query = Invoice.query
     if status:
         if status not in ('UNPAID', 'PAID', 'CANCELLED'):
             raise PaymentError('Trang thai hoa don khong hop le.')
         query = query.filter(Invoice.status == status)
+    if kw:
+        query = query.join(RepairOrder).join(VehicleIntake).join(Vehicle).join(Customer).filter(or_(
+            Vehicle.license_plate.contains(kw.strip()), Customer.full_name.contains(kw.strip()),
+            Customer.phone_number.contains(kw.strip())))
     return query.order_by(Invoice.id.desc()).offset((page - 1) * 20).limit(20).all()
 
 
-def create_payment(invoice_id, method, ip_address):
+def get_pending_payment_url(invoice_id, ip_address):
+    invoice = get_invoice(invoice_id)
+    payment = Payment.query.filter_by(invoice_id=invoice_id, payment_method='VNPAY', status='PENDING').first()
+    if invoice.status != 'UNPAID' or not payment:
+        raise ApiError('Khong co giao dich VNPAY dang cho.', 409)
+    if not payment.expires_at or payment.expires_at <= now():
+        raise ApiError('Lien ket da het han. Can cho xac minh/doi soat truoc khi thu tien lai.', 409)
+    if not vnpay.check_config():
+        raise ApiError('Chua cau hinh VNPAY.', 503)
+    return vnpay.create_payment_url(payment, ip_address)
+
+
+def get_return_invoice(data):
+    payment = Payment.query.filter_by(transaction_reference=data.get('vnp_TxnRef'), payment_method='VNPAY').first()
+    if not payment or data.get('vnp_Amount') != str(int(payment.amount * 100)):
+        raise ApiError('Khong tim thay giao dich hop le.', 400)
+    return payment.invoice_id
+
+
+def create_payment(invoice_id, method, ip_address, confirm_pending_cash=False):
     invoice = get_invoice(invoice_id, lock=True)
     if invoice.status != 'UNPAID':
         raise PaymentError('Hoa don da thanh toan hoac da huy.', 409)
-    if Payment.query.filter(Payment.invoice_id == invoice.id,
-                            Payment.status.in_(('PENDING', 'SUCCESS'))).with_for_update().first():
-        raise PaymentError('Hoa don co giao dich dang cho xac minh hoac da thanh cong.', 409)
+    payments = Payment.query.filter(Payment.invoice_id == invoice.id,
+                                    Payment.status.in_(('PENDING', 'SUCCESS'))).with_for_update().all()
+    if any(p.status == 'SUCCESS' for p in payments):
+        raise PaymentError('Hóa đơn đã có giao dịch thành công.', 409)
+    if payments and not (method == 'CASH' and confirm_pending_cash is True):
+        raise PaymentError('VNPAY đang chờ xác minh. Cần xác nhận riêng đã nhận tiền mặt và kiểm tra nguy cơ thu trùng.', 409)
     if method == 'VNPAY' and not vnpay.check_config():
         raise PaymentError('Chua cau hinh VNPAY.', 503)
     if method == 'VNPAY' and (invoice.total_amount != invoice.total_amount.to_integral_value()
@@ -130,6 +160,11 @@ def create_payment(invoice_id, method, ip_address):
 def process_vnpay_ipn(data):
     if not vnpay.verify_signature(data) or data.get('vnp_TmnCode') != app.config['VNPAY_TMN_CODE']:
         return {'RspCode': '97', 'Message': 'Invalid signature or merchant'}
+    return apply_vnpay_result(data)
+
+
+def apply_vnpay_result(data, queried=False):
+    # Chi duoc goi sau khi xac minh chu ky IPN hoac phan hoi querydr.
     reference = data.get('vnp_TxnRef')
     payment = Payment.query.filter(Payment.transaction_reference == reference,
                                    Payment.payment_method == 'VNPAY').first()
@@ -141,7 +176,7 @@ def process_vnpay_ipn(data):
     amount = data.get('vnp_Amount', '')
     if not amount.isascii() or not amount.isdigit() or len(amount) > 12 or int(amount) != int(payment.amount * 100):
         return {'RspCode': '04', 'Message': 'Invalid amount'}
-    if payment.status != 'PENDING' or invoice.status != 'UNPAID':
+    if payment.status != 'PENDING':
         return {'RspCode': '02', 'Message': 'Order already confirmed'}
     response_code = data.get('vnp_ResponseCode', '')
     transaction_status = data.get('vnp_TransactionStatus', '')
@@ -159,14 +194,36 @@ def process_vnpay_ipn(data):
         payment.vnpay_transaction_id = transaction_id
         payment.paid_at = paid_at
         payment.status = 'SUCCESS'
-        invoice.status = 'PAID'
-    elif response_code in ('09', '10', '11', '12', '13', '24', '51', '65', '75', '79', '99') and transaction_status == '02':
+        if invoice.status == 'UNPAID':
+            invoice.status = 'PAID'
+        # Hoa don da thu CASH van ghi nhan VNPAY den muon de phat hien thu trung.
+    elif transaction_status == '02' and (queried or response_code in ('09', '10', '11', '12', '13', '24', '51', '65', '75', '79', '99')):
         payment.status = 'CANCELLED' if response_code == '24' else 'FAILED'
     # Ket qua chua ro/bi nghi ngo giu PENDING de doi soat, khong thu tien lan hai.
     payment.response_code = response_code
     payment.bank_code = data.get('vnp_BankCode', '')[:30] or None
     db.session.commit()
     return {'RspCode': '00', 'Message': 'Confirm Success'}
+
+
+def reconcile_invoice(invoice_id, ip_address):
+    get_invoice(invoice_id)
+    pending = Payment.query.filter_by(invoice_id=invoice_id, payment_method='VNPAY', status='PENDING').all()
+    references = [(p.transaction_reference, p.created_at) for p in pending]
+    # Khong giu khoa/transaction DB trong khi cho HTTP; IPN co the den cung luc.
+    db.session.rollback()
+    messages = []
+    for reference, created_at in references:
+        try:
+            result = vnpay.query_transaction(reference, created_at, ip_address, now())
+            applied = apply_vnpay_result(result, queried=True)
+            if applied['RspCode'] not in ('00', '02'):
+                db.session.rollback()
+                messages.append('Kết quả VNPAY không khớp dữ liệu giao dịch: ' + applied['Message'])
+        except vnpay.QueryError as error:
+            messages.append(str(error))
+    db.session.expire_all()
+    return get_invoice(invoice_id), messages
 
 
 def payment_to_dict(payment):
@@ -184,6 +241,7 @@ def payment_to_dict(payment):
 
 def invoice_to_dict(invoice):
     vehicle = invoice.repair_order.intake.vehicle
+    received = sum((p.amount for p in invoice.payments if p.status == 'SUCCESS'), Decimal('0'))
     return {
         'id': invoice.id, 'repair_order_id': invoice.repair_order_id,
         'cashier_id': invoice.cashier_id, 'status': invoice.status,
@@ -192,6 +250,9 @@ def invoice_to_dict(invoice):
         'labor_cost': str(invoice.labor_cost), 'parts_cost': str(invoice.parts_cost),
         'vat_rate': str(invoice.vat_rate), 'vat_amount': str(invoice.vat_amount),
         'total_amount': str(invoice.total_amount),
+        'received_amount': str(received),
+        'overpaid_amount': str(max(Decimal('0'), received - invoice.total_amount)),
+        'needs_reconciliation': any(p.status == 'PENDING' for p in invoice.payments) or received > invoice.total_amount,
         'items': [{'id': item.id, 'service_name': item.service_name,
                    'price': str(item.price), 'quantity': item.quantity,
                    'labor_amount': str(item.price * item.quantity),
