@@ -1,206 +1,42 @@
 {% extends 'layout/base.html' %}
-
 {% block title %}Thanh toán hóa đơn{% endblock %}
-
 {% block content %}
-<div class="container mt-3">
-    <h3>Thanh toán hóa đơn</h3>
-
-    <div id="loginBox" class="card mb-3 d-none">
-        <div class="card-body">
-            <p class="text-danger mb-2">Vui lòng đăng nhập tài khoản thu ngân:</p>
-            <div class="row g-2">
-                <div class="col-auto">
-                    <input type="text" id="username" class="form-control" placeholder="Tên đăng nhập">
-                </div>
-                <div class="col-auto">
-                    <input type="password" id="password" class="form-control" placeholder="Mật khẩu">
-                </div>
-                <div class="col-auto">
-                    <button type="button" class="btn btn-primary" onclick="loginCashier()">Đăng nhập</button>
-                </div>
-            </div>
-        </div>
+<h3>Thanh toán hóa đơn</h3>
+{% set required_role = 'CASHIER' %}
+{% if not current_user.is_authenticated or current_user.role != required_role or current_user.status != 'ACTIVE' %}
+    {% include 'layout/api-login.html' %}
+{% else %}
+<div id="paymentWorkspace">
+    <div id="paymentNotice" class="alert alert-info d-none" role="status"></div>
+    <div id="paymentError" class="alert alert-danger d-none" role="alert"></div>
+    <form id="invoiceSearch" class="d-flex gap-2 my-3">
+        <input id="invoiceKeyword" class="form-control" aria-label="Tìm hóa đơn" placeholder="Biển số, khách hàng, số điện thoại" value="{{ request.args.get('kw', '') }}">
+        <button class="btn btn-outline-primary" type="submit">Tìm</button>
+    </form>
+    <div class="nav nav-pills gap-2 mb-3" aria-label="Loại danh sách">
+        <button class="nav-link active" type="button" data-invoice-tab="UNPAID">Chờ thanh toán</button>
+        <button class="nav-link" type="button" data-invoice-tab="PAID">Đã thanh toán</button>
+        <button class="nav-link" type="button" data-invoice-tab="ORDERS">Phiếu chưa lập hóa đơn</button>
     </div>
-
-    <ul class="nav nav-tabs mb-3">
-        <li class="nav-item">
-            <a class="nav-link active" id="tabUnpaid" href="javascript:void(0)" onclick="changeTab('UNPAID')">Chờ thanh toán</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" id="tabPaid" href="javascript:void(0)" onclick="changeTab('PAID')">Đã thanh toán</a>
-        </li>
-    </ul>
-
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card">
-                <div class="card-header fw-bold">Danh sách</div>
-                <div class="list-group list-group-flush" id="listArea"></div>
+    <div class="row g-3">
+        <div class="col-lg-4"><div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">Danh sách <button id="invoiceReload" class="btn btn-sm btn-outline-secondary" type="button">Tải lại</button></div>
+            <div class="list-group list-group-flush" id="invoiceList" aria-live="polite"></div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <button id="invoicePrev" class="btn btn-sm btn-outline-primary" disabled>Trước</button><span id="invoicePage">Trang 1</span><button id="invoiceNext" class="btn btn-sm btn-outline-primary" disabled>Sau</button>
             </div>
-        </div>
-
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header fw-bold">Chi tiết hóa đơn</div>
-                <div class="card-body" id="detailArea">
-                    <p class="text-muted">Chọn một mục bên trái để xem chi tiết.</p>
-                </div>
-            </div>
-        </div>
+        </div></div>
+        <div class="col-lg-8"><div class="card"><div class="card-header">Chi tiết hóa đơn</div><div id="invoiceDetail" class="card-body" aria-live="polite">Chọn một mục trong danh sách.</div></div></div>
     </div>
 </div>
-
-<script>
-    var csrf = "{{ session.get('csrf_token', '') }}";
-    var currentTab = "UNPAID";
-    var dsHoaDon = [];
-    var dsPhieu = [];
-
-    function money(v) {
-        return Number(v || 0).toLocaleString("vi-VN") + " đ";
-    }
-
-    function loginCashier() {
-        var u = document.getElementById("username").value;
-        var p = document.getElementById("password").value;
-
-        fetch("/api/auth/login", {
-            method: "post",
-            body: JSON.stringify({ username: u, password: p }),
-            headers: { "Content-Type": "application/json" }
-        }).then(res => res.json()).then(data => {
-            if (data.error) {
-                alert(data.error);
-            } else {
-                csrf = data.csrf_token;
-                document.getElementById("loginBox").classList.add("d-none");
-                loadList();
-            }
-        });
-    }
-
-    function changeTab(tab) {
-        currentTab = tab;
-        document.getElementById("tabUnpaid").className = tab === "UNPAID" ? "nav-link active" : "nav-link";
-        document.getElementById("tabPaid").className = tab === "PAID" ? "nav-link active" : "nav-link";
-        document.getElementById("detailArea").innerHTML = '<p class="text-muted">Chọn một mục bên trái để xem chi tiết.</p>';
-        loadList();
-    }
-
-    function loadList() {
-        var listArea = document.getElementById("listArea");
-        listArea.innerHTML = "";
-        dsHoaDon = [];
-        dsPhieu = [];
-
-        fetch("/api/invoices?status=" + currentTab).then(res => {
-            if (res.status === 401 || res.status === 403) {
-                document.getElementById("loginBox").classList.remove("d-none");
-                return null;
-            }
-            return res.json();
-        }).then(res => {
-            if (!res) return;
-            dsHoaDon = res.data || [];
-            var html = "";
-            for (var i = 0; i < dsHoaDon.length; i++) {
-                var inv = dsHoaDon[i];
-                html += '<a href="javascript:void(0)" class="list-group-item list-group-item-action" onclick="showInvoice(' + i + ')">';
-                html += "<b>" + inv.license_plate + "</b> - " + inv.customer_name + "<br>";
-                html += "<small>HĐ #" + inv.id + " | " + money(inv.total_amount) + "</small></a>";
-            }
-            listArea.innerHTML = html;
-
-            if (currentTab === "UNPAID") {
-                fetch("/api/repair-orders/payable").then(r => r.json()).then(r => {
-                    dsPhieu = r.data || [];
-                    var html2 = "";
-                    for (var j = 0; j < dsPhieu.length; j++) {
-                        var ord = dsPhieu[j];
-                        html2 += '<a href="javascript:void(0)" class="list-group-item list-group-item-action list-group-item-warning" onclick="showOrder(' + j + ')">';
-                        html2 += "<b>" + ord.license_plate + "</b> - " + ord.customer_name + "<br>";
-                        html2 += "<small>Phiếu #" + ord.id + " (Chưa lập HĐ)</small></a>";
-                    }
-                    listArea.innerHTML += html2;
-                });
-            }
-        });
-    }
-
-    function showOrder(index) {
-        var ord = dsPhieu[index];
-        var html = "<p><b>Khách hàng:</b> " + ord.customer_name + "</p>";
-        html += "<p><b>Biển số:</b> " + ord.license_plate + "</p>";
-        html += '<button class="btn btn-primary" onclick="createInvoice(' + ord.id + ')">Lập hóa đơn</button>';
-        document.getElementById("detailArea").innerHTML = html;
-    }
-
-    function showInvoice(index) {
-        var inv = dsHoaDon[index];
-        var html = "<p><b>Mã hóa đơn:</b> #" + inv.id + "</p>";
-        html += "<p><b>Khách hàng:</b> " + inv.customer_name + " - <b>Biển số:</b> " + inv.license_plate + "</p>";
-        html += '<table class="table table-bordered"><tr><th>Nội dung</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>';
-
-        for (var i = 0; i < inv.items.length; i++) {
-            var it = inv.items[i];
-            html += "<tr><td>[Công] " + it.service_name + "</td><td>" + it.quantity + "</td><td>" + money(it.price) + "</td><td>" + money(it.labor_amount) + "</td></tr>";
-            for (var j = 0; j < it.parts.length; j++) {
-                var p = it.parts[j];
-                html += "<tr><td>[Linh kiện] " + p.name + "</td><td>" + p.quantity + "</td><td>" + money(p.price) + "</td><td>" + money(p.amount) + "</td></tr>";
-            }
-        }
-        html += "</table>";
-
-        html += "<p>Tiền công: <b>" + money(inv.labor_cost) + "</b></p>";
-        html += "<p>Tiền linh kiện: <b>" + money(inv.parts_cost) + "</b></p>";
-        html += "<p>VAT (" + inv.vat_rate + "%): <b>" + money(inv.vat_amount) + "</b></p>";
-        html += "<h5 class='text-primary'>Tổng tiền: " + money(inv.total_amount) + "</h5>";
-
-        if (inv.status === "UNPAID") {
-            html += '<button class="btn btn-primary me-2" onclick="pay(' + inv.id + ', \'VNPAY\')">Thanh toán VNPay</button>';
-            html += '<button class="btn btn-success" onclick="pay(' + inv.id + ', \'CASH\')">Thanh toán tiền mặt</button>';
-        } else {
-            html += '<span class="badge bg-success">Đã thanh toán</span>';
-        }
-        document.getElementById("detailArea").innerHTML = html;
-    }
-
-    function createInvoice(orderId) {
-        fetch("/api/invoices", {
-            method: "post",
-            body: JSON.stringify({ repair_order_id: orderId }),
-            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf }
-        }).then(res => res.json()).then(res => {
-            if (res.error) {
-                alert(res.error);
-            } else {
-                alert("Đã lập hóa đơn!");
-                loadList();
-            }
-        });
-    }
-
-    function pay(invoiceId, method) {
-        fetch("/api/invoices/" + invoiceId + "/payments", {
-            method: "post",
-            body: JSON.stringify({ payment_method: method }),
-            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf }
-        }).then(res => res.json()).then(res => {
-            if (res.error) {
-                alert(res.error);
-            } else if (method === "VNPAY" && res.payment_url) {
-                window.location.href = res.payment_url;
-            } else {
-                alert("Thanh toán thành công!");
-                document.getElementById("detailArea").innerHTML = '<p class="text-muted">Chọn một mục bên trái để xem chi tiết.</p>';
-                loadList();
-            }
-        });
-    }
-
-    window.onload = function() {
-        loadList();
-    };
-</script>
+<style>
+@media print {
+    body > .container-fluid { display: none !important; }
+    body > #printCopy { display: block !important; padding: 24px; }
+    #printCopy table { width: 100%; border-collapse: collapse; }
+    #printCopy td, #printCopy th { border: 1px solid #888; padding: 8px; }
+}
+</style>
+<script src="{{ url_for('static', filename='js/invoices.js') }}" defer></script>
+{% endif %}
 {% endblock %}

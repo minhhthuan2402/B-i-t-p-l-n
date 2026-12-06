@@ -5,9 +5,9 @@ from werkzeug.security import check_password_hash
 from eapp import app, db, vnpay
 from eapp.models import (User, RepairOrder, Regulation, Invoice, Payment,
                          PartCategory, Part, RegulationChangeHistory, VehicleIntake, RepairOrderItem)
-from sqlalchemy import func, extract
+from sqlalchemy import func, extract, or_
 from eapp.models import (User, RepairOrder, Regulation, Invoice, Payment,
-                         PartCategory, Part, RegulationChangeHistory, VehicleIntake, Vehicle)
+                         PartCategory, Part, RegulationChangeHistory, VehicleIntake, Vehicle, Customer)
 
 class ApiError(Exception):
     def __init__(self, message, status=400):
@@ -35,9 +35,13 @@ def authenticate(username, password):
 
 # DTO ROLE THU NGAN
 
-def load_repair_orders(page=1):
+def load_repair_orders(page=1, kw=None):
     query = RepairOrder.query.filter(RepairOrder.status == 'COMPLETED',
                                     ~RepairOrder.invoice.has())
+    if kw:
+        query = query.join(VehicleIntake).join(Vehicle).join(Customer).filter(or_(
+            Vehicle.license_plate.contains(kw.strip()), Customer.full_name.contains(kw.strip()),
+            Customer.phone_number.contains(kw.strip())))
     return query.order_by(RepairOrder.id.desc()).offset((page - 1) * 20).limit(20).all()
 
 
@@ -88,13 +92,36 @@ def create_invoice(repair_order_id, cashier_id):
     return invoice, True
 
 
-def load_invoices(status=None, page=1):
+def load_invoices(status=None, page=1, kw=None):
     query = Invoice.query
     if status:
         if status not in ('UNPAID', 'PAID', 'CANCELLED'):
             raise PaymentError('Trang thai hoa don khong hop le.')
         query = query.filter(Invoice.status == status)
+    if kw:
+        query = query.join(RepairOrder).join(VehicleIntake).join(Vehicle).join(Customer).filter(or_(
+            Vehicle.license_plate.contains(kw.strip()), Customer.full_name.contains(kw.strip()),
+            Customer.phone_number.contains(kw.strip())))
     return query.order_by(Invoice.id.desc()).offset((page - 1) * 20).limit(20).all()
+
+
+def get_pending_payment_url(invoice_id, ip_address):
+    invoice = get_invoice(invoice_id)
+    payment = Payment.query.filter_by(invoice_id=invoice_id, payment_method='VNPAY', status='PENDING').first()
+    if invoice.status != 'UNPAID' or not payment:
+        raise ApiError('Khong co giao dich VNPAY dang cho.', 409)
+    if not payment.expires_at or payment.expires_at <= now():
+        raise ApiError('Lien ket da het han. Can cho xac minh/doi soat truoc khi thu tien lai.', 409)
+    if not vnpay.check_config():
+        raise ApiError('Chua cau hinh VNPAY.', 503)
+    return vnpay.create_payment_url(payment, ip_address)
+
+
+def get_return_invoice(data):
+    payment = Payment.query.filter_by(transaction_reference=data.get('vnp_TxnRef'), payment_method='VNPAY').first()
+    if not payment or data.get('vnp_Amount') != str(int(payment.amount * 100)):
+        raise ApiError('Khong tim thay giao dich hop le.', 400)
+    return payment.invoice_id
 
 
 def create_payment(invoice_id, method, ip_address):

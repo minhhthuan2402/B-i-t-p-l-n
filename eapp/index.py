@@ -100,7 +100,7 @@ def api_logout():
 @app.route('/api/repair-orders/payable')
 @cashier_required
 def payable_repair_orders():
-    orders = dao.load_repair_orders(page=get_page())
+    orders = dao.load_repair_orders(page=get_page(), kw=request.args.get('kw'))
     return jsonify(data=[{'id': order.id, 'status': order.status,
                           'license_plate': order.intake.vehicle.license_plate,
                           'customer_name': order.intake.vehicle.customer.full_name}
@@ -120,7 +120,7 @@ def create_invoice():
 @app.route('/api/invoices')
 @cashier_required
 def load_invoices():
-    invoices = dao.load_invoices(status=request.args.get('status'), page=get_page())
+    invoices = dao.load_invoices(status=request.args.get('status'), page=get_page(), kw=request.args.get('kw'))
     return jsonify(data=[dao.invoice_to_dict(invoice) for invoice in invoices])
 
 #Xem chi tiết hóa đơn
@@ -140,6 +140,12 @@ def pay_invoice(invoice_id):
     return jsonify(data=dao.payment_to_dict(payment), payment_url=payment_url), 201
 
 #Xem biên lai thanh toán
+@app.route('/api/invoices/<int:invoice_id>/payment-link')
+@cashier_required
+def pending_payment_link(invoice_id):
+    return jsonify(payment_url=dao.get_pending_payment_url(invoice_id, request.remote_addr or '127.0.0.1'))
+
+
 @app.route('/api/invoices/<int:invoice_id>/receipt')
 @cashier_required
 def invoice_receipt(invoice_id):
@@ -160,11 +166,13 @@ def vnpay_ipn():
 def vnpay_return():
     data = request.args.to_dict()
     if any(len(request.args.getlist(key)) != 1 for key in request.args) or not vnpay.verify_signature(data) or data.get('vnp_TmnCode') != app.config['VNPAY_TMN_CODE']:
-        return jsonify(error='Chu ky VNPAY khong hop le.'), 400
-    # Return URL chi hien thi ket qua, IPN moi cap nhat database.
-    return jsonify(transaction_reference=data.get('vnp_TxnRef'),
-                   response_code=data.get('vnp_ResponseCode'),
-                   message='Kiem tra trang thai hoa don qua API; Return URL khong xac nhan da thu tien.')
+        return redirect('/invoices?vnpay=invalid')
+    # Chi IPN duoc cap nhat PAID. Trang hoa don doc lai trang thai tu database.
+    try:
+        invoice_id = dao.get_return_invoice(data)
+    except dao.ApiError:
+        return redirect('/invoices?vnpay=invalid')
+    return redirect('/invoices?invoice=' + str(invoice_id) + '&vnpay=returned')
 
 
 # quản lý linh kiện cho Admin.
