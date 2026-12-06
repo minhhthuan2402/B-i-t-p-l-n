@@ -5,15 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="28861c3c-baae-4087-8835-7ef595a46102" name="Changes" comment="gọi api cho thống kê báo cáo">
-      <change beforePath="$PROJECT_DIR$/.idea/B-i-t-p-l-n.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/B-i-t-p-l-n.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/eapp/dao.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/dao.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/eapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/index.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eapp/templates/invoices.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/invoices.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eapp/templates/layout/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/layout/base.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eapp/templates/layout/header.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/layout/header.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eapp/templates/regulations.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/regulations.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/static/js/invoices.js" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/static/js/invoices.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/vnpay.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/vnpay.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

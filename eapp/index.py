@@ -133,11 +133,22 @@ def invoice_detail(invoice_id):
 @app.route('/api/invoices/<int:invoice_id>/payments', methods=['POST'])
 @cashier_required
 def pay_invoice(invoice_id):
-    method = json_body().get('payment_method')
+    body = json_body()
+    method = body.get('payment_method')
     if method not in ('CASH', 'VNPAY'):
         raise dao.PaymentError('payment_method phai la CASH hoac VNPAY.')
-    payment, payment_url = dao.create_payment(invoice_id, method, request.remote_addr or '127.0.0.1')
+    confirm_cash = body.get('confirm_pending_cash', False)
+    if type(confirm_cash) is not bool or (confirm_cash and method != 'CASH'):
+        raise dao.PaymentError('confirm_pending_cash phải là boolean và chỉ dùng cho tiền mặt.')
+    payment, payment_url = dao.create_payment(invoice_id, method, request.remote_addr or '127.0.0.1', confirm_cash)
     return jsonify(data=dao.payment_to_dict(payment), payment_url=payment_url), 201
+
+
+@app.route('/api/invoices/<int:invoice_id>/reconcile', methods=['POST'])
+@cashier_required
+def reconcile_invoice(invoice_id):
+    invoice, warnings = dao.reconcile_invoice(invoice_id, request.remote_addr or '127.0.0.1')
+    return jsonify(data=dao.invoice_to_dict(invoice), warnings=warnings)
 
 #Xem biên lai thanh toán
 @app.route('/api/invoices/<int:invoice_id>/payment-link')

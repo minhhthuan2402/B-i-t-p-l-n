@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const detail = document.getElementById('invoiceDetail');
     let tab = 'UNPAID', page = 1, listVersion = 0, detailVersion = 0;
     let selected = null, timer = null, busy = false, authLost = false;
+    const lastQuery = new Map();
     const error = message => Garage.message('paymentError', message);
     const statusName = value => ({PENDING: 'Chờ xác minh', SUCCESS: 'Thành công', FAILED: 'Thất bại',
         CANCELLED: 'Đã hủy', EXPIRED: 'Hết hạn', PAID: 'Đã thanh toán', UNPAID: 'Chưa thanh toán'}[value] || value);
@@ -31,7 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const button = document.createElement('button');
                 button.type = 'button'; button.className = 'list-group-item list-group-item-action';
                 button.textContent = row.license_plate + ' — ' + row.customer_name + ' | ' +
-                    (requestedTab === 'ORDERS' ? 'Phiếu #' + row.id : 'HĐ #' + row.id + ' · ' + money(row.total_amount));
+                    (requestedTab === 'ORDERS' ? 'Phiếu #' + row.id : 'HĐ #' + row.id + ' · ' + money(row.total_amount) +
+                        (Number(row.overpaid_amount) > 0 ? ' · CẦN XỬ LÝ THU TRÙNG' : row.needs_reconciliation ? ' · Cần đối soát' : ''));
                 button.addEventListener('click', () => {
                     if (busy) return;
                     error(''); clearSelection();
@@ -65,18 +67,30 @@ document.addEventListener('DOMContentLoaded', () => {
             '</b><br>VAT (' + esc(inv.vat_rate) + '%): <b>' + money(inv.vat_amount) + '</b></p><h5>Tổng tiền: ' + money(inv.total_amount) + '</h5><p>Trạng thái: ' + esc(statusName(inv.status)) + '</p>';
     }
 
-    async function showInvoice(id) {
+    async function showInvoice(id, forceQuery = false) {
         selected = id; clearTimeout(timer);
         const version = ++detailVersion;
         try {
-            const {data: inv} = await api('/api/invoices/' + id);
+            let {data: inv} = await api('/api/invoices/' + id);
             if (version !== detailVersion || selected !== id || authLost) return;
             renderInvoice(inv);
+            if (inv.payments.some(p => p.status === 'PENDING') &&
+                (forceQuery || (!busy && Date.now() - (lastQuery.get(id) || 0) >= 30000))) {
+                lastQuery.set(id, Date.now());
+                try {
+                    const result = await api('/api/invoices/' + id + '/reconcile', 'POST');
+                    if (version !== detailVersion || selected !== id || authLost) return;
+                    inv = result.data; renderInvoice(inv, result.warnings || []);
+                } catch (e) {
+                    if (version !== detailVersion || selected !== id || authLost) return;
+                    renderInvoice(inv, [e.message]);
+                }
+            }
             if (inv.status === 'PAID' && new URLSearchParams(location.search).get('vnpay') === 'returned') {
                 Garage.message('paymentNotice', 'Hệ thống đã xác nhận thanh toán thành công. Bạn có thể in hóa đơn.', true);
             }
             const pending = inv.payments.some(p => p.status === 'PENDING');
-            if (pending && inv.status === 'UNPAID') scheduleCheck(id);
+            if (pending) scheduleCheck(id);
             if (inv.status === 'PAID' && tab === 'UNPAID') {
                 switchTab('PAID', false); await loadList();
             }
@@ -96,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     }
 
-    function renderInvoice(inv) {
+    function renderInvoice(inv, warnings = []) {
         detail.innerHTML = invoiceHTML(inv);
         const history = document.createElement('div');
         history.innerHTML = '<h6 class="mt-3">Lịch sử giao dịch</h6>';
@@ -106,28 +120,38 @@ document.addEventListener('DOMContentLoaded', () => {
             history.append(line);
         });
         detail.append(history);
+        if (Number(inv.overpaid_amount) > 0) {
+            const warning = document.createElement('p'); warning.className = 'alert alert-danger mt-3';
+            warning.textContent = 'Phát hiện thu trùng: đã nhận ' + money(inv.received_amount) + ', vượt hóa đơn ' + money(inv.overpaid_amount) + '. Cần đối soát và hoàn phần thu dư cho khách. Hệ thống chưa tự hoàn tiền.';
+            detail.append(warning);
+        }
+        warnings.forEach(message => {
+            const warning = document.createElement('p'); warning.className = 'alert alert-warning mt-3';
+            warning.textContent = message; detail.append(warning);
+        });
         function button(label, action, style = 'primary') {
             const el = document.createElement('button'); el.className = 'btn btn-' + style + ' mt-3 me-2';
             el.type = 'button'; el.textContent = label; el.onclick = () => mutate(action); el.disabled = busy || authLost;
             detail.append(el);
         }
         const pending = inv.payments.find(p => p.status === 'PENDING');
-        if (inv.status === 'UNPAID' && pending) {
+        if (pending) {
             const text = document.createElement('p'); text.className = 'alert alert-warning mt-3';
-            text.textContent = 'Giao dịch đang chờ xác minh. Hệ thống kiểm tra mỗi 5 giây. Không thu tiền lần hai. Nếu liên kết hết hạn hoặc khách đã trả mà trạng thái chưa đổi, cần đối soát giao dịch.';
+            text.textContent = inv.status === 'PAID'
+                ? 'Hóa đơn đã thanh toán nhưng còn giao dịch VNPAY chờ xác minh. Hệ thống tiếp tục kiểm tra để phát hiện thu trùng; không yêu cầu khách thanh toán thêm.'
+                : 'VNPAY chưa xác nhận kết quả. Hệ thống đọc trạng thái mỗi 5 giây và đối soát trực tiếp VNPAY mỗi 30 giây. Trước khi nhận tiền mặt, kiểm tra khách đã bị trừ tiền chưa.';
             detail.append(text);
-            if (pending.expires_at && Date.parse(pending.expires_at + '+07:00') > Date.now()) {
+            if (inv.status === 'UNPAID' && pending.expires_at && Date.parse(pending.expires_at + '+07:00') > Date.now()) {
                 button('Mở lại VNPAY', async () => {
                     const result = await api('/api/invoices/' + inv.id + '/payment-link');
                     location.assign(result.payment_url);
                 }, 'outline-primary');
             }
-            button('Kiểm tra trạng thái', () => showInvoice(inv.id), 'outline-secondary');
-        } else if (inv.status === 'UNPAID') {
-            button('Thanh toán VNPAY', () => pay(inv.id, 'VNPAY'));
-            button('Xác nhận đã nhận tiền mặt', async () => {
-                if (confirm('Đã nhận đủ ' + money(inv.total_amount) + ' cho hóa đơn #' + inv.id + '?')) await pay(inv.id, 'CASH');
-            }, 'success');
+            button('Đối soát VNPAY ngay', () => showInvoice(inv.id, true), 'outline-secondary');
+        }
+        if (inv.status === 'UNPAID') {
+            if (!pending) button('Thanh toán VNPAY', () => pay(inv.id, 'VNPAY'));
+            button('Xác nhận đã nhận tiền mặt', () => confirmCash(inv), 'success');
         } else if (inv.status === 'PAID') {
             button('In / lưu PDF hóa đơn', async () => {
                 const {data: receipt} = await api('/api/invoices/' + inv.id + '/receipt');
@@ -141,9 +165,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function pay(id, method) {
+    async function confirmCash(inv) {
+        let latest = inv, warnings = [];
+        if (inv.payments.some(p => p.status === 'PENDING')) {
+            try {
+                const result = await api('/api/invoices/' + inv.id + '/reconcile', 'POST');
+                latest = result.data; warnings = result.warnings || [];
+            } catch (e) {
+                if (authLost) throw e;
+                warnings = [e.message];
+            }
+        }
+        if (latest.status !== 'UNPAID') { await showInvoice(inv.id); return; }
+        const stillPending = latest.payments.some(p => p.status === 'PENDING');
+        const warning = stillPending ? 'VNPAY vẫn chưa rõ kết quả và có thể đã trừ tiền khách. Chỉ xác nhận nếu đã kiểm tra với khách và thực sự nhận đủ tiền mặt. Giao dịch VNPAY vẫn được giữ để phát hiện thu trùng.\n\n' : '';
+        if (confirm(warning + warnings.join('\n') + '\nĐã nhận đủ ' + money(latest.total_amount) + ' tiền mặt cho hóa đơn #' + inv.id + '?')) {
+            await pay(inv.id, 'CASH', stillPending);
+        } else await showInvoice(inv.id);
+    }
+
+    async function pay(id, method, confirmPendingCash = false) {
         try {
-            const result = await api('/api/invoices/' + id + '/payments', 'POST', {payment_method: method});
+            const result = await api('/api/invoices/' + id + '/payments', 'POST', {
+                payment_method: method, confirm_pending_cash: confirmPendingCash
+            });
             if (method === 'VNPAY') {
                 if (!result.payment_url) throw new Error('Thiếu liên kết VNPAY. Hãy kiểm tra lại trạng thái hóa đơn.');
                 location.assign(result.payment_url);
