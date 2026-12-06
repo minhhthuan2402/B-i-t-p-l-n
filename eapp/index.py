@@ -33,7 +33,7 @@ def roles_required(*roles):
 cashier_required = roles_required('CASHIER')
 admin_required = roles_required('ADMIN')
 receptionist_required = roles_required('RECEPTIONIST')
-TECHNICIAN_required = roles_required('TECHNICIAN')
+technician_required = roles_required('TECHNICIAN')
 
 
 def json_body():
@@ -90,7 +90,7 @@ def api_login():
 
 
 @app.route('/api/auth/logout', methods=['POST'])
-@roles_required('CASHIER', 'ADMIN')
+@roles_required('CASHIER', 'ADMIN', 'RECEPTIONIST', 'TECHNICIAN')
 def api_logout():
     logout_user()
     session.clear()
