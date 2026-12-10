@@ -14,47 +14,52 @@
                     <i class="bi bi-house-door-fill me-2"></i> Trang chủ
                 </a>
             </li>
+            {% if current_user.role == 'RECEPTIONIST' %}
             <li class="nav-item">
                 <a class="nav-link text-white {{ 'active' if request.path == '/repair-intake' else '' }}" href="/repair-intake">
                     <i class="bi bi-tools me-2"></i> Tiếp nhận sửa chữa
                 </a>
             </li>
+            {% endif %}
+            {% if current_user.role == 'TECHNICIAN' %}
             <li class="nav-item">
                 <a class="nav-link text-white {{ 'active' if request.path == '/create-ticket' else '' }}" href="/create-ticket">
                     <i class="bi bi-file-earmark-text-fill me-2"></i> Lập phiếu sửa chữa
                 </a>
             </li>
+            {% endif %}
+            {% if current_user.role == 'CASHIER' %}
             <li class="nav-item">
-                <a class="nav-link text-white {{ 'active' if request.path == '/invoices' else '' }} {{ 'd-none' if current_user.is_authenticated and current_user.role != 'CASHIER' else '' }}" href="/invoices">
+                <a class="nav-link text-white {{ 'active' if request.path == '/invoices' else '' }}" href="/invoices">
                     <i class="bi bi-credit-card-fill me-2"></i> Thanh toán hóa đơn
                 </a>
             </li>
+            {% endif %}
+            {% if current_user.role == 'ADMIN' %}
             <li class="nav-item">
                 <a class="nav-link text-white {{ 'active' if request.path == '/reports' else '' }}" href="/reports">
                     <i class="bi bi-bar-chart-fill me-2"></i> Thống kê - Báo cáo
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link text-white {{ 'active' if request.path == '/regulations' else '' }} {{ 'd-none' if current_user.is_authenticated and current_user.role != 'ADMIN' else '' }}" href="/regulations">
+                <a class="nav-link text-white {{ 'active' if request.path == '/regulations' else '' }}" href="/regulations">
                     <i class="bi bi-journal-text me-2"></i> Quy định
                 </a>
             </li>
+            {% endif %}
         </ul>
     </div>
 
     <div class="px-3 pt-3 border-top border-secondary">
         <div class="d-flex align-items-center gap-2">
             <span class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 13px;">
-                {{ current_user.full_name[:1] if current_user.is_authenticated else '?' }}
+                {{ current_user.full_name[:1] }}
             </span>
             <div style="line-height: 1.2;">
-                <div class="small fw-semibold">{{ current_user.full_name if current_user.is_authenticated else 'Chưa đăng nhập' }}</div>
-                <div class="text-secondary" style="font-size: 11px;">{{ current_user.role if current_user.is_authenticated else 'Khách' }}</div>
+                <div class="small fw-semibold">{{ current_user.full_name }}</div>
+                <div class="text-secondary" style="font-size: 11px;">{{ current_user.role }}</div>
             </div>
         </div>
-        {% if current_user.is_authenticated %}
-        <button type="button" id="logoutButton" class="btn btn-outline-light btn-sm mt-3">Đăng xuất</button>
-        <div id="logoutError" class="small text-warning mt-2" role="alert"></div>
-        {% endif %}
+        <a class="btn btn-outline-danger btn-sm mt-3" href="/logout">Đăng xuất</a>
     </div>
 </nav>

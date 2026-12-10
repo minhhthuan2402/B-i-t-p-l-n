@@ -2,10 +2,6 @@
 {% block title %}Thanh toán hóa đơn{% endblock %}
 {% block content %}
 <h3>Thanh toán hóa đơn</h3>
-{% set required_role = 'CASHIER' %}
-{% if not current_user.is_authenticated or current_user.role != required_role or current_user.status != 'ACTIVE' %}
-    {% include 'layout/api-login.html' %}
-{% else %}
 <div id="paymentWorkspace">
     <div id="paymentNotice" class="alert alert-info d-none" role="status"></div>
     <div id="paymentError" class="alert alert-danger d-none" role="alert"></div>

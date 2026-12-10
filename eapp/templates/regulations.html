@@ -2,10 +2,6 @@
 {% block title %}Quản lý quy định{% endblock %}
 {% block content %}
 <h3>Quản lý quy định</h3>
-{% set required_role = 'ADMIN' %}
-{% if not current_user.is_authenticated or current_user.role != required_role or current_user.status != 'ACTIVE' %}
-    {% include 'layout/api-login.html' %}
-{% else %}
 <div id="adminWorkspace">
     <div id="adminMessage" class="alert d-none" role="alert"></div>
     <div class="d-flex flex-wrap gap-2 my-3">
@@ -72,5 +68,4 @@
     </section>
 </div>
 <script src="{{ url_for('static', filename='js/regulations.js') }}" defer></script>
-{% endif %}
 {% endblock %}
