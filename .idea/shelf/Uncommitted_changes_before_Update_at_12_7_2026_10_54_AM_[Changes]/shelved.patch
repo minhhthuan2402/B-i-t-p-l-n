@@ -1,0 +1,255 @@
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"28861c3c-baae-4087-8835-7ef595a46102\" name=\"Changes\" comment=\"gọi api cho thống kê báo cáo\">\r\n      <change beforePath=\"$PROJECT_DIR$/.idea/workspace.xml\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/.idea/workspace.xml\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/eapp/index.py\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/eapp/index.py\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/eapp/templates/regulations.html\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/eapp/templates/regulations.html\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/eapp/templates/reports.html\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/eapp/templates/reports.html\" afterDir=\"false\" />\r\n    </list>\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"FileTemplateManagerImpl\">\r\n    <option name=\"RECENT_TEMPLATES\">\r\n      <list>\r\n        <option value=\"Python Script\" />\r\n        <option value=\"HTML File\" />\r\n      </list>\r\n    </option>\r\n  </component>\r\n  <component name=\"FlaskConsoleOptions\" custom-start-script=\"import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass\">\r\n    <envs>\r\n      <env key=\"FLASK_APP\" value=\"app\" />\r\n    </envs>\r\n    <option name=\"myCustomStartScript\" value=\"import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass\" />\r\n    <option name=\"myEnvs\">\r\n      <map>\r\n        <entry key=\"FLASK_APP\" value=\"app\" />\r\n      </map>\r\n    </option>\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <option name=\"RECENT_BRANCH_BY_REPOSITORY\">\r\n      <map>\r\n        <entry key=\"$PROJECT_DIR$\" value=\"main\" />\r\n      </map>\r\n    </option>\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"GitHubPullRequestSearchHistory\">{\r\n  &quot;lastFilter&quot;: {\r\n    &quot;state&quot;: &quot;OPEN&quot;,\r\n    &quot;assignee&quot;: &quot;minhhthuan2402&quot;\r\n  }\r\n}</component>\r\n  <component name=\"GithubPullRequestsUISettings\">{\r\n  &quot;selectedUrlAndAccountId&quot;: {\r\n    &quot;url&quot;: &quot;https://github.com/minhhthuan2402/B-i-t-p-l-n&quot;,\r\n    &quot;accountId&quot;: &quot;414c119f-ddeb-47b7-9253-3daf173edd90&quot;\r\n  }\r\n}</component>\r\n  <component name=\"NextEditCompletionFeaturesState\">\r\n    <decayedCancelled>\r\n      <entry key=\"MS100\" value=\"1.0159731783586807\" />\r\n      <entry key=\"MS500\" value=\"1.6741452004426343\" />\r\n      <entry key=\"S2\" value=\"4.761993816601909\" />\r\n      <entry key=\"S5\" value=\"9.97511296965299\" />\r\n      <entry key=\"S10\" value=\"14.770008427120093\" />\r\n      <entry key=\"S30\" value=\"20.59434245754829\" />\r\n      <entry key=\"S60\" value=\"22.632707080311647\" />\r\n      <entry key=\"M2\" value=\"23.771330472560916\" />\r\n      <entry key=\"M5\" value=\"24.537154995816575\" />\r\n      <entry key=\"M10\" value=\"25.500023667297253\" />\r\n      <entry key=\"M15\" value=\"26.8768337045532\" />\r\n      <entry key=\"M30\" value=\"30.909904196311253\" />\r\n      <entry key=\"H1\" value=\"36.29901426182293\" />\r\n      <entry key=\"H2\" value=\"41.57197850689785\" />\r\n      <entry key=\"H4\" value=\"45.55111444850285\" />\r\n      <entry key=\"D1\" value=\"49.96257052401976\" />\r\n      <entry key=\"W1\" value=\"50.84818942998167\" />\r\n    </decayedCancelled>\r\n    <decayedSelected>\r\n      <entry key=\"MS100\" value=\"0.0\" />\r\n      <entry key=\"MS500\" value=\"0.0\" />\r\n      <entry key=\"S2\" value=\"0.0\" />\r\n      <entry key=\"S5\" value=\"0.0\" />\r\n      <entry key=\"S10\" value=\"0.0\" />\r\n      <entry key=\"S30\" value=\"7.703401797717132E-109\" />\r\n      <entry key=\"S60\" value=\"8.776902527496315E-55\" />\r\n      <entry key=\"M2\" value=\"9.368512436612496E-28\" />\r\n      <entry key=\"M5\" value=\"1.5440745152654923E-11\" />\r\n      <entry key=\"M10\" value=\"3.929471357912526E-6\" />\r\n      <entry key=\"M15\" value=\"2.49013419235904E-4\" />\r\n      <entry key=\"M30\" value=\"0.015780159037091616\" />\r\n      <entry key=\"H1\" value=\"0.12561910299429624\" />\r\n      <entry key=\"H2\" value=\"0.354427853017079\" />\r\n      <entry key=\"H4\" value=\"0.5953384356960997\" />\r\n      <entry key=\"D1\" value=\"0.9171928355247088\" />\r\n      <entry key=\"W1\" value=\"0.9877277065307588\" />\r\n    </decayedSelected>\r\n    <decayedShown>\r\n      <entry key=\"MS100\" value=\"0.9421240487549222\" />\r\n      <entry key=\"MS500\" value=\"1.6539353349707435\" />\r\n      <entry key=\"S2\" value=\"4.749627223258479\" />\r\n      <entry key=\"S5\" value=\"9.965265536439373\" />\r\n      <entry key=\"S10\" value=\"14.762777559749962\" />\r\n      <entry key=\"S30\" value=\"20.59097187327506\" />\r\n      <entry key=\"S60\" value=\"22.630850858808532\" />\r\n      <entry key=\"M2\" value=\"23.770354319667593\" />\r\n      <entry key=\"M5\" value=\"24.536708298525106\" />\r\n      <entry key=\"M10\" value=\"25.49942684390072\" />\r\n      <entry key=\"M15\" value=\"26.876245717711146\" />\r\n      <entry key=\"M30\" value=\"30.924649690940985\" />\r\n      <entry key=\"H1\" value=\"36.42372959089381\" />\r\n      <entry key=\"H2\" value=\"41.92576651993057\" />\r\n      <entry key=\"H4\" value=\"46.14606070933161\" />\r\n      <entry key=\"D1\" value=\"50.87968436778726\" />\r\n      <entry key=\"W1\" value=\"51.835905456102914\" />\r\n    </decayedShown>\r\n  </component>\r\n  <component name=\"ProblemsViewState\">\r\n    <option name=\"selectedTabId\" value=\"CurrentFile\" />\r\n  </component>\r\n  <component name=\"ProjectColorInfo\">{\r\n  &quot;associatedIndex&quot;: 8\r\n}</component>\r\n  <component name=\"ProjectId\" id=\"3M57Bv9f4cH1LQoBPtXZuTe8Iyg\" />\r\n  <component name=\"ProjectLevelVcsManager\">\r\n    <ConfirmationsSetting value=\"1\" id=\"Add\" />\r\n  </component>\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\">{\r\n  &quot;keyToString&quot;: {\r\n    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,\r\n    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,\r\n    &quot;Python.index.executor&quot;: &quot;Run&quot;,\r\n    &quot;Python.models.executor&quot;: &quot;Run&quot;,\r\n    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,\r\n    &quot;git-widget-placeholder&quot;: &quot;main&quot;,\r\n    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,\r\n    &quot;last_opened_file_path&quot;: &quot;C:/Users/Admin/Desktop/B-i-t-p-l-n&quot;,\r\n    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,\r\n    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,\r\n    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,\r\n    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,\r\n    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,\r\n    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,\r\n    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable&quot;\r\n  }\r\n}</component>\r\n  <component name=\"RunManager\" selected=\"Python.index\">\r\n    <configuration name=\"index\" type=\"PythonConfigurationType\" factoryName=\"Python\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <module name=\"B-i-t-p-l-n\" />\r\n      <option name=\"ENV_FILES\" value=\"\" />\r\n      <option name=\"INTERPRETER_OPTIONS\" value=\"\" />\r\n      <option name=\"PARENT_ENVS\" value=\"true\" />\r\n      <envs>\r\n        <env name=\"PYTHONUNBUFFERED\" value=\"1\" />\r\n      </envs>\r\n      <option name=\"SDK_HOME\" value=\"\" />\r\n      <option name=\"WORKING_DIRECTORY\" value=\"$PROJECT_DIR$/eapp\" />\r\n      <option name=\"IS_MODULE_SDK\" value=\"true\" />\r\n      <option name=\"ADD_CONTENT_ROOTS\" value=\"true\" />\r\n      <option name=\"ADD_SOURCE_ROOTS\" value=\"true\" />\r\n      <EXTENSION ID=\"PythonCoverageRunConfigurationExtension\" runner=\"coverage.py\" />\r\n      <option name=\"RUN_TOOL\" value=\"\" />\r\n      <option name=\"RUN_AS_SCRIPT\" value=\"\" />\r\n      <option name=\"SCRIPT_NAME\" value=\"$PROJECT_DIR$/eapp/index.py\" />\r\n      <option name=\"PARAMETERS\" value=\"\" />\r\n      <option name=\"SHOW_COMMAND_LINE\" value=\"false\" />\r\n      <option name=\"EMULATE_TERMINAL\" value=\"false\" />\r\n      <option name=\"MODULE_MODE\" value=\"false\" />\r\n      <option name=\"REDIRECT_INPUT\" value=\"false\" />\r\n      <option name=\"INPUT_FILE\" value=\"\" />\r\n      <method v=\"2\" />\r\n    </configuration>\r\n    <configuration name=\"models\" type=\"PythonConfigurationType\" factoryName=\"Python\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <module name=\"B-i-t-p-l-n\" />\r\n      <option name=\"ENV_FILES\" value=\"\" />\r\n      <option name=\"INTERPRETER_OPTIONS\" value=\"\" />\r\n      <option name=\"PARENT_ENVS\" value=\"true\" />\r\n      <envs>\r\n        <env name=\"PYTHONUNBUFFERED\" value=\"1\" />\r\n      </envs>\r\n      <option name=\"SDK_HOME\" value=\"\" />\r\n      <option name=\"WORKING_DIRECTORY\" value=\"$PROJECT_DIR$/eapp\" />\r\n      <option name=\"IS_MODULE_SDK\" value=\"true\" />\r\n      <option name=\"ADD_CONTENT_ROOTS\" value=\"true\" />\r\n      <option name=\"ADD_SOURCE_ROOTS\" value=\"true\" />\r\n      <EXTENSION ID=\"PythonCoverageRunConfigurationExtension\" runner=\"coverage.py\" />\r\n      <option name=\"RUN_TOOL\" value=\"\" />\r\n      <option name=\"RUN_AS_SCRIPT\" value=\"\" />\r\n      <option name=\"SCRIPT_NAME\" value=\"$PROJECT_DIR$/eapp/models.py\" />\r\n      <option name=\"PARAMETERS\" value=\"\" />\r\n      <option name=\"SHOW_COMMAND_LINE\" value=\"false\" />\r\n      <option name=\"EMULATE_TERMINAL\" value=\"false\" />\r\n      <option name=\"MODULE_MODE\" value=\"false\" />\r\n      <option name=\"REDIRECT_INPUT\" value=\"false\" />\r\n      <option name=\"INPUT_FILE\" value=\"\" />\r\n      <method v=\"2\" />\r\n    </configuration>\r\n    <recent_temporary>\r\n      <list>\r\n        <item itemvalue=\"Python.index\" />\r\n        <item itemvalue=\"Python.models\" />\r\n      </list>\r\n    </recent_temporary>\r\n  </component>\r\n  <component name=\"SharedIndexes\">\r\n    <attachedChunks>\r\n      <set>\r\n        <option value=\"bundled-python-sdk-34611be1ca5a-e0583fc556d1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.7307.206\" />\r\n      </set>\r\n    </attachedChunks>\r\n  </component>\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"28861c3c-baae-4087-8835-7ef595a46102\" name=\"Changes\" comment=\"\" />\r\n      <created>1794628442412</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1794628442412</updated>\r\n      <workItem from=\"1795682070445\" duration=\"5764000\" />\r\n      <workItem from=\"1795781082631\" duration=\"6221000\" />\r\n      <workItem from=\"1796295972377\" duration=\"9782000\" />\r\n      <workItem from=\"1796465302920\" duration=\"4490000\" />\r\n    </task>\r\n    <task id=\"LOCAL-00001\" summary=\"gọi api cho thống kê báo cáo\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796304146047</created>\r\n      <option name=\"number\" value=\"00001\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796304146047</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00002\" summary=\"gọi api cho thống kê báo cáo\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796304159901</created>\r\n      <option name=\"number\" value=\"00002\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00002\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796304159901</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00003\" summary=\"gọi api cho thống kê báo cáo\">\r\n      <option name=\"closed\" value=\"true\" />\r\n      <created>1796304318733</created>\r\n      <option name=\"number\" value=\"00003\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00003\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1796304318733</updated>\r\n    </task>\r\n    <option name=\"localTasksCounter\" value=\"4\" />\r\n    <servers />\r\n  </component>\r\n  <component name=\"TypeScriptGeneratedFilesManager\">\r\n    <option name=\"version\" value=\"3\" />\r\n  </component>\r\n  <component name=\"Vcs.Log.Tabs.Properties\">\r\n    <option name=\"TAB_STATES\">\r\n      <map>\r\n        <entry key=\"MAIN\">\r\n          <value>\r\n            <State>\r\n              <option name=\"FILTERS\">\r\n                <map>\r\n                  <entry key=\"branch\">\r\n                    <value>\r\n                      <list>\r\n                        <option value=\"dev_duy\" />\r\n                      </list>\r\n                    </value>\r\n                  </entry>\r\n                </map>\r\n              </option>\r\n            </State>\r\n          </value>\r\n        </entry>\r\n      </map>\r\n    </option>\r\n  </component>\r\n  <component name=\"VcsManagerConfiguration\">\r\n    <MESSAGE value=\"gọi api cho thống kê báo cáo\" />\r\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"gọi api cho thống kê báo cáo\" />\r\n  </component>\r\n  <component name=\"XDebuggerManager\">\r\n    <breakpoint-manager>\r\n      <breakpoints>\r\n        <line-breakpoint enabled=\"true\" suspend=\"NONE\" type=\"python-line\">\r\n          <url>file://$PROJECT_DIR$/eapp/index.py</url>\r\n          <line>356</line>\r\n          <placement>INTER_LINE</placement>\r\n          <option name=\"timeStamp\" value=\"3\" />\r\n        </line-breakpoint>\r\n      </breakpoints>\r\n    </breakpoint-manager>\r\n  </component>\r\n  <component name=\"com.intellij.coverage.CoverageDataManagerImpl\">\r\n    <SUITE FILE_PATH=\"coverage/B_i_t_p_l_n$index.coverage\" NAME=\"index Coverage Results\" MODIFIED=\"1796467840409\" SOURCE_PROVIDER=\"com.intellij.coverage.DefaultCoverageFileProvider\" RUNNER=\"coverage.py\" COVERAGE_BY_TEST_ENABLED=\"false\" COVERAGE_TRACING_ENABLED=\"false\" WORKING_DIRECTORY=\"$PROJECT_DIR$/eapp\" />\r\n    <SUITE FILE_PATH=\"coverage/B_i_t_p_l_n$models.coverage\" NAME=\"models Coverage Results\" MODIFIED=\"1795781603098\" SOURCE_PROVIDER=\"com.intellij.coverage.DefaultCoverageFileProvider\" RUNNER=\"coverage.py\" COVERAGE_BY_TEST_ENABLED=\"false\" COVERAGE_TRACING_ENABLED=\"false\" WORKING_DIRECTORY=\"$PROJECT_DIR$/eapp\" />\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision 3a1b6863b15105d5e9d69b547e600e75d22b46c5)
++++ b/.idea/workspace.xml	(date 1796615551672)
+@@ -4,11 +4,8 @@
+     <option name="autoReloadType" value="SELECTIVE" />
+   </component>
+   <component name="ChangeListManager">
+-    <list default="true" id="28861c3c-baae-4087-8835-7ef595a46102" name="Changes" comment="gọi api cho thống kê báo cáo">
++    <list default="true" id="28861c3c-baae-4087-8835-7ef595a46102" name="Changes" comment="Làm giao diện cho thanh toán hoá đơn thống kê báo cáo thay đổi quy định">
+       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/eapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/index.py" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/eapp/templates/regulations.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/regulations.html" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/eapp/templates/reports.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/reports.html" afterDir="false" />
+     </list>
+     <option name="SHOW_DIALOG" value="false" />
+     <option name="HIGHLIGHT_CONFLICTS" value="true" />
+@@ -43,36 +40,54 @@
+     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+   </component>
+   <component name="GitHubPullRequestSearchHistory">{
++  &quot;history&quot;: [
++    {
++      &quot;state&quot;: &quot;OPEN&quot;,
++      &quot;assignee&quot;: &quot;minhhthuan2402&quot;,
++      &quot;author&quot;: &quot;trAnhDuy204&quot;
++    }
++  ],
+   &quot;lastFilter&quot;: {
+     &quot;state&quot;: &quot;OPEN&quot;,
+-    &quot;assignee&quot;: &quot;minhhthuan2402&quot;
++    &quot;assignee&quot;: &quot;minhhthuan2402&quot;,
++    &quot;author&quot;: &quot;trAnhDuy204&quot;
+   }
+ }</component>
+-  <component name="GithubPullRequestsUISettings">{
+-  &quot;selectedUrlAndAccountId&quot;: {
+-    &quot;url&quot;: &quot;https://github.com/minhhthuan2402/B-i-t-p-l-n&quot;,
+-    &quot;accountId&quot;: &quot;414c119f-ddeb-47b7-9253-3daf173edd90&quot;
++  <component name="GithubPullRequestsUISettings"><![CDATA[{
++  "selectedUrlAndAccountId": {
++    "url": "https://github.com/minhhthuan2402/B-i-t-p-l-n",
++    "accountId": "414c119f-ddeb-47b7-9253-3daf173edd90"
++  },
++  "recentNewPullRequestHead": {
++    "server": {
++      "useHttp": false,
++      "host": "github.com",
++      "port": null,
++      "suffix": null
++    },
++    "owner": "minhhthuan2402",
++    "repository": "B-i-t-p-l-n"
+   }
+-}</component>
++}]]></component>
+   <component name="NextEditCompletionFeaturesState">
+     <decayedCancelled>
+-      <entry key="MS100" value="1.0159731783586807" />
+-      <entry key="MS500" value="1.6741452004426343" />
+-      <entry key="S2" value="4.761993816601909" />
+-      <entry key="S5" value="9.97511296965299" />
+-      <entry key="S10" value="14.770008427120093" />
+-      <entry key="S30" value="20.59434245754829" />
+-      <entry key="S60" value="22.632707080311647" />
+-      <entry key="M2" value="23.771330472560916" />
+-      <entry key="M5" value="24.537154995816575" />
+-      <entry key="M10" value="25.500023667297253" />
+-      <entry key="M15" value="26.8768337045532" />
+-      <entry key="M30" value="30.909904196311253" />
+-      <entry key="H1" value="36.29901426182293" />
+-      <entry key="H2" value="41.57197850689785" />
+-      <entry key="H4" value="45.55111444850285" />
+-      <entry key="D1" value="49.96257052401976" />
+-      <entry key="W1" value="50.84818942998167" />
++      <entry key="MS100" value="1.0190523927392214" />
++      <entry key="MS500" value="1.9926242989237464" />
++      <entry key="S2" value="6.348329349393502" />
++      <entry key="S5" value="12.38583006291139" />
++      <entry key="S10" value="19.018728824963656" />
++      <entry key="S30" value="35.21926005698819" />
++      <entry key="S60" value="45.184762354815405" />
++      <entry key="M2" value="52.15622104424091" />
++      <entry key="M5" value="57.24095940444466" />
++      <entry key="M10" value="59.77574940691248" />
++      <entry key="M15" value="61.678207220848996" />
++      <entry key="M30" value="66.24544248099812" />
++      <entry key="H1" value="71.92467080304971" />
++      <entry key="H2" value="77.36439782841056" />
++      <entry key="H4" value="81.4396478384608" />
++      <entry key="D1" value="85.94257640954874" />
++      <entry key="W1" value="86.84529253236698" />
+     </decayedCancelled>
+     <decayedSelected>
+       <entry key="MS100" value="0.0" />
+@@ -80,37 +95,37 @@
+       <entry key="S2" value="0.0" />
+       <entry key="S5" value="0.0" />
+       <entry key="S10" value="0.0" />
+-      <entry key="S30" value="7.703401797717132E-109" />
+-      <entry key="S60" value="8.776902527496315E-55" />
+-      <entry key="M2" value="9.368512436612496E-28" />
+-      <entry key="M5" value="1.5440745152654923E-11" />
+-      <entry key="M10" value="3.929471357912526E-6" />
+-      <entry key="M15" value="2.49013419235904E-4" />
+-      <entry key="M30" value="0.015780159037091616" />
+-      <entry key="H1" value="0.12561910299429624" />
+-      <entry key="H2" value="0.354427853017079" />
+-      <entry key="H4" value="0.5953384356960997" />
+-      <entry key="D1" value="0.9171928355247088" />
+-      <entry key="W1" value="0.9877277065307588" />
++      <entry key="S30" value="3.082560071320038E-109" />
++      <entry key="S60" value="5.552080755284487E-55" />
++      <entry key="M2" value="7.451228593516954E-28" />
++      <entry key="M5" value="1.4089356394141054E-11" />
++      <entry key="M10" value="3.7535791445154137E-6" />
++      <entry key="M15" value="2.4152590511014282E-4" />
++      <entry key="M30" value="0.01554110372882644" />
++      <entry key="H1" value="0.12466396323246924" />
++      <entry key="H2" value="0.3530778430211518" />
++      <entry key="H4" value="0.594203536695257" />
++      <entry key="D1" value="0.9169011949682333" />
++      <entry key="W1" value="0.987682833474376" />
+     </decayedSelected>
+     <decayedShown>
+-      <entry key="MS100" value="0.9421240487549222" />
+-      <entry key="MS500" value="1.6539353349707435" />
+-      <entry key="S2" value="4.749627223258479" />
+-      <entry key="S5" value="9.965265536439373" />
+-      <entry key="S10" value="14.762777559749962" />
+-      <entry key="S30" value="20.59097187327506" />
+-      <entry key="S60" value="22.630850858808532" />
+-      <entry key="M2" value="23.770354319667593" />
+-      <entry key="M5" value="24.536708298525106" />
+-      <entry key="M10" value="25.49942684390072" />
+-      <entry key="M15" value="26.876245717711146" />
+-      <entry key="M30" value="30.924649690940985" />
+-      <entry key="H1" value="36.42372959089381" />
+-      <entry key="H2" value="41.92576651993057" />
+-      <entry key="H4" value="46.14606070933161" />
+-      <entry key="D1" value="50.87968436778726" />
+-      <entry key="W1" value="51.835905456102914" />
++      <entry key="MS100" value="0.9775955670660491" />
++      <entry key="MS500" value="1.9761026856252009" />
++      <entry key="S2" value="6.335168388218072" />
++      <entry key="S5" value="12.374938602785873" />
++      <entry key="S10" value="19.00933666055758" />
++      <entry key="S30" value="35.21235134620802" />
++      <entry key="S60" value="45.180124073237806" />
++      <entry key="M2" value="52.15348948201685" />
++      <entry key="M5" value="57.239707684882106" />
++      <entry key="M10" value="59.774746098902355" />
++      <entry key="M15" value="61.677345575459434" />
++      <entry key="M30" value="66.25981763984244" />
++      <entry key="H1" value="72.04836406239474" />
++      <entry key="H2" value="77.7168012862133" />
++      <entry key="H4" value="82.03344143628773" />
++      <entry key="D1" value="86.85939554976866" />
++      <entry key="W1" value="87.8329632447346" />
+     </decayedShown>
+   </component>
+   <component name="ProblemsViewState">
+@@ -127,27 +142,27 @@
+     <option name="hideEmptyMiddlePackages" value="true" />
+     <option name="showLibraryContents" value="true" />
+   </component>
+-  <component name="PropertiesComponent">{
+-  &quot;keyToString&quot;: {
+-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+-    &quot;Python.index.executor&quot;: &quot;Run&quot;,
+-    &quot;Python.models.executor&quot;: &quot;Run&quot;,
+-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+-    &quot;last_opened_file_path&quot;: &quot;C:/Users/Admin/Desktop/B-i-t-p-l-n&quot;,
+-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+-    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+-    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable&quot;
++  <component name="PropertiesComponent"><![CDATA[{
++  "keyToString": {
++    "DefaultHtmlFileTemplate": "HTML File",
++    "ModuleVcsDetector.initialDetectionPerformed": "true",
++    "Python.index.executor": "Run",
++    "Python.models.executor": "Run",
++    "RunOnceActivity.ShowReadmeOnStart": "true",
++    "RunOnceActivity.git.unshallow": "true",
++    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
++    "git-widget-placeholder": "#4 on main",
++    "ignore.virus.scanning.warn.message": "true",
++    "last_opened_file_path": "C:/Users/Admin/Desktop/B-i-t-p-l-n",
++    "node.js.detected.package.eslint": "true",
++    "node.js.detected.package.tslint": "true",
++    "node.js.selected.package.eslint": "(autodetect)",
++    "node.js.selected.package.tslint": "(autodetect)",
++    "nodejs_package_manager_path": "npm",
++    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
++    "settings.editor.selected.configurable": "com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable"
+   }
+-}</component>
++}]]></component>
+   <component name="RunManager" selected="Python.index">
+     <configuration name="index" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+       <module name="B-i-t-p-l-n" />
+@@ -223,7 +238,10 @@
+       <workItem from="1795682070445" duration="5764000" />
+       <workItem from="1795781082631" duration="6221000" />
+       <workItem from="1796295972377" duration="9782000" />
+-      <workItem from="1796465302920" duration="4490000" />
++      <workItem from="1796465302920" duration="5785000" />
++      <workItem from="1796558475282" duration="2181000" />
++      <workItem from="1796570982663" duration="547000" />
++      <workItem from="1796614831457" duration="711000" />
+     </task>
+     <task id="LOCAL-00001" summary="gọi api cho thống kê báo cáo">
+       <option name="closed" value="true" />
+@@ -249,7 +267,15 @@
+       <option name="project" value="LOCAL" />
+       <updated>1796304318733</updated>
+     </task>
+-    <option name="localTasksCounter" value="4" />
++    <task id="LOCAL-00004" summary="Làm giao diện cho thanh toán hoá đơn thống kê báo cáo thay đổi quy định">
++      <option name="closed" value="true" />
++      <created>1796476036946</created>
++      <option name="number" value="00004" />
++      <option name="presentableId" value="LOCAL-00004" />
++      <option name="project" value="LOCAL" />
++      <updated>1796476036946</updated>
++    </task>
++    <option name="localTasksCounter" value="5" />
+     <servers />
+   </component>
+   <component name="TypeScriptGeneratedFilesManager">
+@@ -280,7 +306,8 @@
+   </component>
+   <component name="VcsManagerConfiguration">
+     <MESSAGE value="gọi api cho thống kê báo cáo" />
+-    <option name="LAST_COMMIT_MESSAGE" value="gọi api cho thống kê báo cáo" />
++    <MESSAGE value="Làm giao diện cho thanh toán hoá đơn thống kê báo cáo thay đổi quy định" />
++    <option name="LAST_COMMIT_MESSAGE" value="Làm giao diện cho thanh toán hoá đơn thống kê báo cáo thay đổi quy định" />
+   </component>
+   <component name="XDebuggerManager">
+     <breakpoint-manager>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập</title>
+    <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+</head>
+<body style="background-color: #f1f5f9;">
+<div class="container" style="max-width: 560px; margin-top: 120px;">
+    <h1 class="fw-bold" style="color: #141432;">Chào mừng trở lại</h1>
+    <p class="text-secondary mb-4">Vui lòng nhập thông tin để đăng nhập.</p>
+
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="post" action="/login">
+        <div class="mb-3">
+            <label for="username" class="form-label">Tên đăng nhập</label>
+            <input type="text" class="form-control form-control-lg" id="username" name="username" required />
+        </div>
+        <div class="mb-4">
+            <label for="password" class="form-label">Mật khẩu</label>
+            <div class="position-relative">
+                <input type="password" class="form-control form-control-lg pe-5" id="password" name="password" required />
+                <i id="eyeIcon" class="bi bi-eye-slash position-absolute top-50 end-0 translate-middle-y me-3"
+                   style="cursor: pointer;" onclick="togglePassword()"></i>
+            </div>
+        </div>
+        <button class="btn btn-lg w-100 text-white" style="background-color: #141432;">Đăng nhập</button>
+    </form>
+</div>
+
+<script>
+    function togglePassword() {
+        var pwd = document.getElementById("password");
+        var icon = document.getElementById("eyeIcon");
+
+        if (pwd.type === "password") {
+            pwd.type = "text";
+            icon.className = "bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3";
+        } else {
+            pwd.type = "password";
+            icon.className = "bi bi-eye-slash position-absolute top-50 end-0 translate-middle-y me-3";
+        }
+    }
+</script>
+</body>
+</html>

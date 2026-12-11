@@ -1,5 +1,4 @@
-
-from flask import redirect, render_template, request, jsonify, session
+from flask import redirect, render_template, request, jsonify, session, flash
 from flask_login import current_user, login_user, logout_user
 from functools import wraps
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
@@ -261,30 +260,65 @@ def admin_intake_capacity():
 
 @app.route('/')
 def index():
+    if not current_user.is_authenticated:
+        return redirect('/login')
     return render_template('index.html')
+
+
 @app.route('/login')
 def login_view():
+    if current_user.is_authenticated:
+        return redirect('/')
     return render_template('login.html')
 
-@app.route('/register')
-def register_view():
-    return render_template('register.html')
+
+@app.route('/login', methods=['post'])
+def login_process():
+    username = request.form.get('username')
+    password = request.form.get('password')
+
+    user = dao.authenticate(username, password)
+    if user:
+        login_user(user=user)
+        session['csrf_token'] = secrets.token_hex(32)
+        return redirect('/')
+
+    flash('Thông tin đăng nhập không hợp lệ! Vui lòng kiểm tra lại', 'danger')
+    return redirect('/login')
+
+
+@app.route('/logout')
+def logout_process():
+    logout_user()
+    session.clear()
+    return redirect('/login')
+
 
 @app.route('/repair-intake')
 def repair_intake():
+    if not current_user.is_authenticated or current_user.role != 'RECEPTIONIST':
+        return redirect('/')
     return render_template('repair-intake.html')
+
 
 @app.route('/create-ticket')
 def create_ticket():
+    if not current_user.is_authenticated or current_user.role != 'TECHNICIAN':
+        return redirect('/')
     return render_template('create-ticket.html')
+
 
 @app.route('/invoices')
 def invoices_view():
+    if not current_user.is_authenticated or current_user.role != 'CASHIER':
+        return redirect('/')
     return render_template('invoices.html')
 
 
 @app.route('/regulations')
 def regulations():
+    if not current_user.is_authenticated or current_user.role != 'ADMIN':
+        return redirect('/')
     return render_template('regulations.html')
 
 
@@ -371,6 +405,8 @@ def common_responses():
         }
     except dao.ApiError:
         return {}
+
+
 
 if __name__ == '__main__':
     with app.app_context():
