@@ -169,7 +169,11 @@ def invoice_receipt(invoice_id):
 def vnpay_ipn():
     if any(len(request.args.getlist(key)) != 1 for key in request.args):
         return jsonify(RspCode='97', Message='Duplicate parameter')
-    return jsonify(dao.process_vnpay_ipn(request.args.to_dict()))
+    data = request.args.to_dict()
+    result = dao.process_vnpay_ipn(data)
+    app.logger.info('VNPAY IPN: reference=%r, result=%s',
+                    data.get('vnp_TxnRef', '')[:100], result['RspCode'])
+    return jsonify(result)
 
 #Xử lý Return URL từ VNPAY
 @app.route('/api/payments/vnpay/return')
@@ -177,11 +181,14 @@ def vnpay_return():
     data = request.args.to_dict()
     if any(len(request.args.getlist(key)) != 1 for key in request.args) or not vnpay.verify_signature(data) or data.get('vnp_TmnCode') != app.config['VNPAY_TMN_CODE']:
         return redirect('/invoices?vnpay=invalid')
-    # Chi IPN duoc cap nhat PAID. Trang hoa don doc lai trang thai tu database.
+    # Return chi hien thi; IPN hoac querydr da xac minh moi cap nhat thanh toan.
     try:
         invoice_id = dao.get_return_invoice(data)
     except dao.ApiError:
         return redirect('/invoices?vnpay=invalid')
+    app.logger.info('VNPAY Return verified: invoice=%s, reference=%r, response=%r, status=%r',
+                    invoice_id, data.get('vnp_TxnRef', '')[:100],
+                    data.get('vnp_ResponseCode', '')[:2], data.get('vnp_TransactionStatus', '')[:2])
     return redirect('/invoices?invoice=' + str(invoice_id) + '&vnpay=returned')
 
 
