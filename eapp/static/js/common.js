@@ -51,7 +51,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await Garage.api('/api/auth/login', 'POST', {
                 username: event.target.username.value, password: event.target.password.value
             });
-            const target = result.user.role === 'ADMIN' ? '/regulations' : '/invoices';
+            const targetByRole = {
+                ADMIN: '/regulations', CASHIER: '/invoices',
+                RECEPTIONIST: '/repair-intake', TECHNICIAN: '/create-ticket'
+            };
+            const target = targetByRole[result.user.role] || '/';
             if (location.pathname === target) location.reload();
             else location.assign(target);
         } catch (error) { document.getElementById('loginError').textContent = error.message; }
