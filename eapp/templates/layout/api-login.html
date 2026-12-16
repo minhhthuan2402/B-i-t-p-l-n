@@ -1,6 +1,6 @@
 <div class="card my-3" style="max-width: 520px;"><div class="card-body">
     <h5>Đăng nhập để tiếp tục</h5>
-    <p>Chức năng này dành cho {{ 'thu ngân' if required_role == 'CASHIER' else 'quản trị viên' }}.</p>
+    <p>Chức năng này dành cho {{ {'CASHIER': 'thu ngân', 'ADMIN': 'quản trị viên', 'RECEPTIONIST': 'nhân viên tiếp nhận', 'TECHNICIAN': 'kỹ thuật viên'}.get(required_role, 'nhân viên') }}.</p>
     {% if current_user.is_authenticated %}<p class="text-warning">Tài khoản hiện tại không có quyền hoặc đã bị khóa.</p>{% endif %}
     <form id="apiLoginForm">
         <label for="username" class="form-label">Tên đăng nhập</label>
