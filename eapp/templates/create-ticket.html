@@ -1,3 +1,118 @@
 {% extends 'layout/base.html' %}
 
 {% block title %}Lập phiếu sửa chữa{% endblock %}
+
+{% block content %}
+{% set required_role = 'TECHNICIAN' %}
+{% if not current_user.is_authenticated or current_user.role != required_role or current_user.status != 'ACTIVE' %}
+    {% include 'layout/api-login.html' %}
+{% else %}
+<div id="repairWorkspace">
+    <div class="mb-3">
+        <h3 class="mb-1">Lập phiếu sửa chữa</h3>
+        <p class="text-secondary mb-0">Chọn xe đang chờ sửa, thêm tiền công và linh kiện đã sử dụng.</p>
+    </div>
+    <div id="repairMessage" class="alert d-none" role="status" aria-live="polite"></div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">1. Chọn phiếu tiếp nhận</div>
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-8">
+                    <label for="intakeSelect" class="form-label">Xe đang chờ sửa</label>
+                    <select id="intakeSelect" class="form-select"><option value="">Đang tải phiếu…</option></select>
+                </div>
+                <div class="col-md-4">
+                    <form id="intakeLookup" class="input-group">
+                        <input id="intakeLookupKeyword" class="form-control" placeholder="Tìm biển số / khách hàng" aria-label="Tìm xe chờ sửa">
+                        <button class="btn btn-outline-secondary" type="submit">Tìm</button>
+                    </form>
+                </div>
+            </div>
+            <div id="intakeInfo" class="mt-3 small text-secondary">Chọn phiếu để xem thông tin xe và lỗi khách mô tả.</div>
+            <div class="d-flex justify-content-end gap-2 mt-2">
+                <button id="intakePrev" class="btn btn-sm btn-outline-primary" type="button" disabled>Phiếu trước</button>
+                <button id="intakeNext" class="btn btn-sm btn-outline-primary" type="button" disabled>Phiếu sau</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">2. Thêm hạng mục sửa chữa</div>
+        <div class="card-body">
+            <form id="repairItemForm">
+                <div class="row g-3">
+                    <div class="col-lg-5">
+                        <label for="serviceName" class="form-label">Hạng mục / tiền công *</label>
+                        <input id="serviceName" class="form-control" maxlength="200" placeholder="Ví dụ: Thay bugi" required>
+                    </div>
+                    <div class="col-md-4 col-lg-3">
+                        <label for="laborPrice" class="form-label">Đơn giá công (đ) *</label>
+                        <input id="laborPrice" type="number" min="0" step="1" class="form-control" required>
+                    </div>
+                    <div class="col-md-4 col-lg-2">
+                        <label for="serviceQuantity" class="form-label">Số lượng</label>
+                        <input id="serviceQuantity" type="number" min="1" step="1" value="1" class="form-control" required>
+                    </div>
+                    <div class="col-md-4 col-lg-2">
+                        <label for="serviceNotes" class="form-label">Ghi chú</label>
+                        <input id="serviceNotes" class="form-control" maxlength="255">
+                    </div>
+                </div>
+
+                <div class="border rounded p-3 mt-3">
+                    <div class="fw-semibold mb-2">Linh kiện (có thể bỏ qua)</div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-7">
+                            <label for="partSelect" class="form-label">Chọn linh kiện</label>
+                            <select id="partSelect" class="form-select"><option value="">Không dùng linh kiện</option></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="partQuantity" class="form-label">Số lượng dùng</label>
+                            <input id="partQuantity" type="number" min="1" step="1" value="1" class="form-control">
+                        </div>
+                        <div class="col-md-2"><button id="addPart" class="btn btn-outline-primary w-100" type="button">Thêm linh kiện</button></div>
+                    </div>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Linh kiện đã chọn cho hạng mục này</th><th>Tồn kho</th><th>Số lượng dùng</th><th>Đơn giá</th><th></th></tr></thead>
+                            <tbody id="currentParts"><tr><td colspan="5" class="text-secondary">Chưa chọn linh kiện.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <button id="addRepairItem" class="btn btn-outline-primary mt-3" type="submit">Thêm hạng mục vào phiếu</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">3. Rà soát chi phí</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Hạng mục</th><th>SL</th><th>Tiền công</th><th>Linh kiện</th><th>Tạm tính</th><th></th></tr></thead>
+                <tbody id="repairItems"><tr><td colspan="6" class="text-secondary">Chưa có hạng mục.</td></tr></tbody>
+                <tfoot><tr><th colspan="4" class="text-end">Tổng dự kiến (chưa gồm VAT)</th><th id="repairTotal">0 đ</th><th></th></tr></tfoot>
+            </table>
+        </div>
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <small class="text-secondary">Khi lưu, tồn kho linh kiện sẽ được cập nhật. Hệ thống sẽ lưu phiếu rồi chuyển sang hoàn tất.</small>
+            <button id="saveRepairOrder" class="btn btn-success" type="button" disabled>Lưu và hoàn tất phiếu</button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Phiếu đang sửa cần hoàn tất</span>
+            <button id="repairReload" class="btn btn-sm btn-outline-secondary" type="button">Tải lại</button>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Mã phiếu</th><th>Biển số</th><th>Khách hàng</th><th>Tổng dự kiến</th><th></th></tr></thead>
+                <tbody id="activeOrders"><tr><td colspan="5" class="text-secondary">Đang tải…</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/create-ticket.js') }}" defer></script>
+{% endif %}
+{% endblock %}

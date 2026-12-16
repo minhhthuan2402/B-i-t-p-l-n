@@ -1,3 +1,97 @@
 {% extends 'layout/base.html' %}
 
 {% block title %}Tiếp nhận sửa chữa{% endblock %}
+
+{% block content %}
+{% set required_role = 'RECEPTIONIST' %}
+{% if not current_user.is_authenticated or current_user.role != required_role or current_user.status != 'ACTIVE' %}
+    {% include 'layout/api-login.html' %}
+{% else %}
+<div id="intakeWorkspace">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-1">Tiếp nhận xe sửa chữa</h3>
+            <p class="text-secondary mb-0">Ghi thông tin khách hàng, xe và tình trạng cần sửa.</p>
+        </div>
+    </div>
+    <div id="intakeMessage" class="alert d-none" role="status" aria-live="polite"></div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">Phiếu tiếp nhận mới</div>
+        <div class="card-body">
+            <form id="intakeForm">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="customerName" class="form-label">Tên khách hàng *</label>
+                        <input id="customerName" name="customer_name" class="form-control" maxlength="120" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="phoneNumber" class="form-label">Số điện thoại</label>
+                        <input id="phoneNumber" name="phone_number" class="form-control" maxlength="20" inputmode="tel">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="licensePlate" class="form-label">Biển số xe *</label>
+                        <input id="licensePlate" name="license_plate" class="form-control" maxlength="20" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="vehicleType" class="form-label">Loại xe *</label>
+                        <select id="vehicleType" name="vehicle_type" class="form-select" required>
+                            <option value="CAR">Ô tô</option>
+                            <option value="MOTORBIKE">Xe máy</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="vehicleBrand" class="form-label">Hãng xe</label>
+                        <input id="vehicleBrand" name="brand" class="form-control" maxlength="80">
+                    </div>
+                    <div class="col-12">
+                        <label for="customerAddress" class="form-label">Địa chỉ</label>
+                        <input id="customerAddress" name="address" class="form-control" maxlength="255">
+                    </div>
+                    <div class="col-12">
+                        <label for="intakeDescription" class="form-label">Lỗi khách mô tả *</label>
+                        <textarea id="intakeDescription" name="description" class="form-control" rows="3" maxlength="2000" required></textarea>
+                    </div>
+                </div>
+                <button id="intakeSubmit" class="btn btn-primary mt-3" type="submit">Lưu phiếu tiếp nhận</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-semibold">Danh sách phiếu tiếp nhận</span>
+            <button id="intakeReload" class="btn btn-sm btn-outline-secondary" type="button">Tải lại</button>
+        </div>
+        <div class="card-body border-bottom">
+            <form id="intakeSearch" class="row g-2">
+                <div class="col-md-6"><input id="intakeKeyword" class="form-control" placeholder="Tìm biển số, khách hàng, số điện thoại" aria-label="Tìm phiếu tiếp nhận"></div>
+                <div class="col-md-4">
+                    <select id="intakeStatus" class="form-select" aria-label="Lọc trạng thái">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="RECEIVED">Chờ sửa</option>
+                        <option value="IN_REPAIR">Đang sửa</option>
+                        <option value="REPAIRED">Đã sửa</option>
+                        <option value="DELIVERED">Đã giao xe</option>
+                        <option value="CANCELLED">Đã hủy</option>
+                    </select>
+                </div>
+                <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Tìm</button></div>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Mã phiếu</th><th>Ngày nhận</th><th>Khách hàng</th><th>Biển số</th><th>Loại xe</th><th>Lỗi mô tả</th><th>Trạng thái</th></tr></thead>
+                <tbody id="intakeRows"><tr><td colspan="7" class="text-secondary">Đang tải…</td></tr></tbody>
+            </table>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <button id="intakePrev" class="btn btn-sm btn-outline-primary" type="button" disabled>Trước</button>
+            <span id="intakePage">Trang 1</span>
+            <button id="intakeNext" class="btn btn-sm btn-outline-primary" type="button" disabled>Sau</button>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/repair-intake.js') }}" defer></script>
+{% endif %}
+{% endblock %}
