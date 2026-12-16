@@ -4,7 +4,8 @@ from uuid import uuid4
 from werkzeug.security import check_password_hash
 from eapp import app, db, vnpay
 from eapp.models import (User, RepairOrder, Regulation, Invoice, Payment,
-                         PartCategory, Part, RegulationChangeHistory, VehicleIntake, RepairOrderItem)
+                         PartCategory, Part, RegulationChangeHistory, VehicleIntake,
+                         RepairOrderItem, RepairPartUsage)
 from sqlalchemy import func, extract, or_
 from eapp.models import (User, RepairOrder, Regulation, Invoice, Payment,
                          PartCategory, Part, RegulationChangeHistory, VehicleIntake, Vehicle, Customer)
@@ -43,6 +44,201 @@ def load_repair_orders(page=1, kw=None):
             Vehicle.license_plate.contains(kw.strip()), Customer.full_name.contains(kw.strip()),
             Customer.phone_number.contains(kw.strip())))
     return query.order_by(RepairOrder.id.desc()).offset((page - 1) * 20).limit(20).all()
+
+
+# API cho tiep nhan xe va lap phieu sua chua.
+def intake_to_dict(intake):
+    vehicle = intake.vehicle
+    customer = vehicle.customer
+    return {
+        'id': intake.id, 'received_at': intake.received_at.isoformat(),
+        'description': intake.description, 'status': intake.status,
+        'receptionist_id': intake.receptionist_id,
+        'customer': {'id': customer.id, 'full_name': customer.full_name,
+                     'phone_number': customer.phone_number, 'address': customer.address},
+        'vehicle': {'id': vehicle.id, 'license_plate': vehicle.license_plate,
+                    'vehicle_type': vehicle.vehicle_type, 'brand': vehicle.brand}
+    }
+
+
+def load_vehicle_intakes(status=None, page=1, kw=None):
+    query = VehicleIntake.query.join(Vehicle).join(Customer)
+    if status:
+        if status not in ('RECEIVED', 'IN_REPAIR', 'REPAIRED', 'DELIVERED', 'CANCELLED'):
+            raise ApiError('Trang thai phieu tiep nhan khong hop le.')
+        query = query.filter(VehicleIntake.status == status)
+    if kw:
+        term = kw.strip()
+        query = query.filter(or_(Vehicle.license_plate.contains(term),
+                                 Customer.full_name.contains(term),
+                                 Customer.phone_number.contains(term)))
+    return query.order_by(VehicleIntake.id.desc()).offset((page - 1) * 20).limit(20).all()
+
+
+def get_vehicle_intake(intake_id):
+    intake = db.session.get(VehicleIntake, intake_id)
+    if not intake:
+        raise ApiError('Khong tim thay phieu tiep nhan.', 404)
+    return intake
+
+
+def create_vehicle_intake(data, receptionist_id):
+    fields = ('customer_name', 'phone_number', 'address', 'license_plate',
+              'vehicle_type', 'brand', 'description')
+    check_fields(data, fields, ('customer_name', 'license_plate', 'vehicle_type', 'description'))
+    customer_name = text_value(data['customer_name'], 'customer_name', 120)
+    phone = text_value(data.get('phone_number'), 'phone_number', 20, optional=True)
+    address = text_value(data.get('address'), 'address', 255, optional=True)
+    plate = text_value(data['license_plate'], 'license_plate', 20).upper()
+    vehicle_type = data['vehicle_type']
+    if vehicle_type not in ('CAR', 'MOTORBIKE'):
+        raise ApiError('vehicle_type phai la CAR hoac MOTORBIKE.')
+    brand = text_value(data.get('brand'), 'brand', 80, optional=True)
+    description = text_value(data['description'], 'description', 2000)
+
+    regulation = get_current_regulation(lock=True)
+    received_at = now()
+    day_start = datetime.combine(received_at.date(), time.min)
+    received_count = VehicleIntake.query.filter(
+        VehicleIntake.received_at >= day_start,
+        VehicleIntake.received_at < day_start + timedelta(days=1),
+        VehicleIntake.status != 'CANCELLED').count()
+    if received_count >= regulation.max_vehicles_per_day:
+        raise ApiError('Da dat gioi han tiep nhan xe trong ngay.', 409)
+
+    vehicle = Vehicle.query.filter(Vehicle.license_plate == plate).with_for_update().first()
+    if vehicle:
+        customer = vehicle.customer
+        if phone and customer.phone_number and phone != customer.phone_number:
+            raise ApiError('Bien so xe da gan voi mot khach hang co so dien thoai khac.', 409)
+        customer.full_name = customer_name
+        if phone:
+            customer.phone_number = phone
+        if address:
+            customer.address = address
+        vehicle.vehicle_type = vehicle_type
+        vehicle.brand = brand
+    else:
+        customer = Customer.query.filter(Customer.phone_number == phone).first() if phone else None
+        if not customer:
+            customer = Customer(full_name=customer_name, phone_number=phone, address=address)
+            db.session.add(customer)
+            db.session.flush()
+        vehicle = Vehicle(customer_id=customer.id, license_plate=plate,
+                          vehicle_type=vehicle_type, brand=brand)
+        db.session.add(vehicle)
+        db.session.flush()
+
+    intake = VehicleIntake(vehicle_id=vehicle.id, receptionist_id=receptionist_id,
+                           received_at=received_at, description=description, status='RECEIVED')
+    db.session.add(intake)
+    db.session.commit()
+    return intake
+
+
+def repair_order_to_dict(order):
+    return {
+        'id': order.id, 'intake_id': order.intake_id,
+        'technician_id': order.technician_id, 'created_at': order.created_at.isoformat(),
+        'status': order.status, 'total_cost': str(order.total_cost),
+        'intake': intake_to_dict(order.intake),
+        'items': [{
+            'id': item.id, 'service_name': item.service_name, 'price': str(item.price),
+            'quantity': item.quantity, 'notes': item.notes,
+            'labor_total': str(item.price * item.quantity),
+            'parts': [{'part_id': usage.part_id, 'name': usage.part.name,
+                       'quantity': usage.quantity, 'price': str(usage.price),
+                       'total': str(usage.price * usage.quantity)} for usage in item.part_usages]
+        } for item in order.items]
+    }
+
+
+def create_repair_order(data, technician_id):
+    check_fields(data, ('intake_id', 'items'), ('intake_id', 'items'))
+    intake_id = integer_value(data['intake_id'], 'intake_id', 1)
+    items_data = data['items']
+    if not isinstance(items_data, list) or not items_data or len(items_data) > 100:
+        raise ApiError('items phai la danh sach tu 1 den 100 hang muc.')
+    intake = VehicleIntake.query.filter(VehicleIntake.id == intake_id).with_for_update().first()
+    if not intake:
+        raise ApiError('Khong tim thay phieu tiep nhan.', 404)
+    if intake.status != 'RECEIVED' or RepairOrder.query.filter_by(intake_id=intake_id).first():
+        raise ApiError('Xe khong o trang thai cho sua chua hoac da co phieu sua.', 409)
+
+    order = RepairOrder(intake_id=intake.id, technician_id=technician_id,
+                        created_at=now(), status='IN_PROGRESS', total_cost=Decimal('0'))
+    db.session.add(order)
+    db.session.flush()
+    total = Decimal('0')
+    for row in items_data:
+        if not isinstance(row, dict):
+            raise ApiError('Moi hang muc phai la JSON object.')
+        check_fields(row, ('service_name', 'price', 'quantity', 'notes', 'parts'),
+                     ('service_name', 'price', 'quantity'))
+        name = text_value(row['service_name'], 'service_name', 200)
+        price = decimal_value(row['price'], 'price', '9999999999999.99')
+        quantity = integer_value(row['quantity'], 'quantity', 1)
+        notes = text_value(row.get('notes'), 'notes', 255, optional=True)
+        parts_data = row.get('parts', [])
+        if not isinstance(parts_data, list) or len(parts_data) > 100:
+            raise ApiError('parts phai la danh sach toi da 100 linh kien.')
+        item = RepairOrderItem(repair_order_id=order.id, service_name=name,
+                               price=price, quantity=quantity, notes=notes)
+        db.session.add(item)
+        db.session.flush()
+        total += price * quantity
+        seen_parts = set()
+        for part_row in parts_data:
+            if not isinstance(part_row, dict):
+                raise ApiError('Moi linh kien phai la JSON object.')
+            check_fields(part_row, ('part_id', 'quantity'), ('part_id', 'quantity'))
+            part_id = integer_value(part_row['part_id'], 'part_id', 1)
+            part_quantity = integer_value(part_row['quantity'], 'part quantity', 1)
+            if part_id in seen_parts:
+                raise ApiError('Khong duoc lap lai part_id trong cung mot hang muc.')
+            seen_parts.add(part_id)
+            part = Part.query.filter(Part.id == part_id).with_for_update().first()
+            if not part or not part.is_active:
+                raise ApiError('Linh kien khong ton tai hoac da ngung kinh doanh.', 404)
+            if part.stock_quantity < part_quantity:
+                raise ApiError('Khong du ton kho cho linh kien: ' + part.name, 409)
+            part.stock_quantity -= part_quantity
+            db.session.add(RepairPartUsage(repair_order_item_id=item.id, part_id=part.id,
+                                           quantity=part_quantity, price=part.price))
+            total += part.price * part_quantity
+
+    order.total_cost = total
+    intake.status = 'IN_REPAIR'
+    db.session.commit()
+    return order
+
+
+def load_technician_repair_orders(technician_id, status=None, page=1):
+    query = RepairOrder.query.filter(RepairOrder.technician_id == technician_id)
+    if status:
+        if status not in ('IN_PROGRESS', 'COMPLETED', 'CANCELLED'):
+            raise ApiError('Trang thai phieu sua chua khong hop le.')
+        query = query.filter(RepairOrder.status == status)
+    return query.order_by(RepairOrder.id.desc()).offset((page - 1) * 20).limit(20).all()
+
+
+def get_technician_repair_order(order_id, technician_id):
+    order = RepairOrder.query.filter_by(id=order_id, technician_id=technician_id).first()
+    if not order:
+        raise ApiError('Khong tim thay phieu sua chua.', 404)
+    return order
+
+
+def complete_repair_order(order_id, technician_id):
+    order = get_technician_repair_order(order_id, technician_id)
+    if order.status != 'IN_PROGRESS':
+        raise ApiError('Chi co the hoan thanh phieu dang sua.', 409)
+    if not order.items:
+        raise ApiError('Phieu sua chua chua co hang muc.', 409)
+    order.status = 'COMPLETED'
+    order.intake.status = 'REPAIRED'
+    db.session.commit()
+    return order
 
 
 def get_invoice(invoice_id, lock=False):
