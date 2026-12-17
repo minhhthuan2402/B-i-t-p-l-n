@@ -760,3 +760,35 @@ def common_issues_stats(year, month, day=None):
         query = query.filter(extract('day', RepairOrder.created_at) == day)
 
     return query.group_by(RepairOrderItem.service_name).order_by(func.count(RepairOrderItem.id).desc()).limit(10).all()
+
+def load_intakes(kw=None, limit=6):
+    query = VehicleIntake.query.join(Vehicle).join(Customer)
+    if kw:
+        query = query.filter(or_(
+            Vehicle.license_plate.contains(kw),
+            Customer.full_name.contains(kw),
+            Customer.phone_number.contains(kw)
+        ))
+    query = query.order_by(VehicleIntake.id.desc())
+    if limit:
+        query = query.limit(limit)
+    return query.all()
+
+
+def count_waiting_repair():
+    return VehicleIntake.query.filter(VehicleIntake.status.in_(['RECEIVED', 'IN_REPAIR'])).count()
+
+
+def count_waiting_payment():
+    return Invoice.query.filter(Invoice.status == 'UNPAID').count() + RepairOrder.query.filter(
+        RepairOrder.status == 'COMPLETED', ~RepairOrder.invoice.has()).count()
+
+
+def monthly_revenue():
+    current = now()
+    total = db.session.query(func.sum(Invoice.total_amount)).filter(
+        Invoice.status == 'PAID',
+        extract('year', Invoice.issued_at) == current.year,
+        extract('month', Invoice.issued_at) == current.month
+    ).scalar()
+    return total or 0

@@ -322,7 +322,18 @@ def admin_intake_capacity():
 def index():
     if not current_user.is_authenticated:
         return redirect('/login')
-    return render_template('index.html')
+
+    kw = request.args.get('kw')
+    show_all = request.args.get('all')
+    limit = None if kw or show_all else 6
+
+    return render_template('index.html',
+                           intakes=dao.load_intakes(kw=kw, limit=limit),
+                           waiting_repair=dao.count_waiting_repair(),
+                           waiting_payment=dao.count_waiting_payment(),
+                           monthly_revenue=dao.monthly_revenue(),
+                           kw=kw,
+                           show_all=show_all)
 
 
 @app.route('/login')

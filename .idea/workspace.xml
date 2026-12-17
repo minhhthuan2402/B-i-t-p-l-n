@@ -4,14 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="28861c3c-baae-4087-8835-7ef595a46102" name="Changes" comment="gọi api cho thống kê báo cáo">
-      <change beforePath="$PROJECT_DIR$/.idea/B-i-t-p-l-n.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/B-i-t-p-l-n.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+    <list default="true" id="28861c3c-baae-4087-8835-7ef595a46102" name="Changes" comment="làm chức năng đăng nhập">
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_12_7_2026_10_54_AM_[Changes]/shelved.patch" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/shelf/Uncommitted_changes_before_Update_at_12_7_2026_10_54_AM__Changes_.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/dao.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/dao.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/eapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/index.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/eapp/templates/invoices.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/invoices.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eapp/templates/layout/header.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/layout/header.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/eapp/templates/regulations.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/regulations.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/eapp/templates/layout/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/eapp/templates/layout/base.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -59,23 +60,23 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0159731783586807" />
-      <entry key="MS500" value="1.6741452004426343" />
-      <entry key="S2" value="4.761993816601909" />
-      <entry key="S5" value="9.97511296965299" />
-      <entry key="S10" value="14.770008427120093" />
-      <entry key="S30" value="20.59434245754829" />
-      <entry key="S60" value="22.632707080311647" />
-      <entry key="M2" value="23.771330472560916" />
-      <entry key="M5" value="24.537154995816575" />
-      <entry key="M10" value="25.500023667297253" />
-      <entry key="M15" value="26.8768337045532" />
-      <entry key="M30" value="30.909904196311253" />
-      <entry key="H1" value="36.29901426182293" />
-      <entry key="H2" value="41.57197850689785" />
-      <entry key="H4" value="45.55111444850285" />
-      <entry key="D1" value="49.96257052401976" />
-      <entry key="W1" value="50.84818942998167" />
+      <entry key="MS100" value="1.000000009332037" />
+      <entry key="MS500" value="1.0458214886205417" />
+      <entry key="S2" value="3.0908012064169257" />
+      <entry key="S5" value="6.939897580450607" />
+      <entry key="S10" value="9.914476955683691" />
+      <entry key="S30" value="15.407865966052622" />
+      <entry key="S60" value="22.330085108557103" />
+      <entry key="M2" value="30.046756718619985" />
+      <entry key="M5" value="37.43179383194356" />
+      <entry key="M10" value="41.171683612810334" />
+      <entry key="M15" value="43.5142878513489" />
+      <entry key="M30" value="48.55345924613719" />
+      <entry key="H1" value="54.51115016741163" />
+      <entry key="H2" value="60.12542049207128" />
+      <entry key="H4" value="64.30810528644747" />
+      <entry key="D1" value="68.91843376070244" />
+      <entry key="W1" value="69.84178004367205" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -83,37 +84,37 @@
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
       <entry key="S10" value="0.0" />
-      <entry key="S30" value="7.703401797717132E-109" />
-      <entry key="S60" value="8.776902527496315E-55" />
-      <entry key="M2" value="9.368512436612496E-28" />
-      <entry key="M5" value="1.5440745152654923E-11" />
-      <entry key="M10" value="3.929471357912526E-6" />
-      <entry key="M15" value="2.49013419235904E-4" />
-      <entry key="M30" value="0.015780159037091616" />
-      <entry key="H1" value="0.12561910299429624" />
-      <entry key="H2" value="0.354427853017079" />
-      <entry key="H4" value="0.5953384356960997" />
-      <entry key="D1" value="0.9171928355247088" />
-      <entry key="W1" value="0.9877277065307588" />
+      <entry key="S30" value="7.555481875693772E-110" />
+      <entry key="S60" value="2.748723681218933E-55" />
+      <entry key="M2" value="5.242827177410034E-28" />
+      <entry key="M5" value="1.224126266413993E-11" />
+      <entry key="M10" value="3.498751586514813E-6" />
+      <entry key="M15" value="2.3046699485947448E-4" />
+      <entry key="M30" value="0.015181139445360313" />
+      <entry key="H1" value="0.12321176666763728" />
+      <entry key="H2" value="0.35101533679831903" />
+      <entry key="H4" value="0.5924654730854102" />
+      <entry key="D1" value="0.9164536551827782" />
+      <entry key="W1" value="0.9876139493023951" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9421240487549222" />
-      <entry key="MS500" value="1.6539353349707435" />
-      <entry key="S2" value="4.749627223258479" />
-      <entry key="S5" value="9.965265536439373" />
-      <entry key="S10" value="14.762777559749962" />
-      <entry key="S30" value="20.59097187327506" />
-      <entry key="S60" value="22.630850858808532" />
-      <entry key="M2" value="23.770354319667593" />
-      <entry key="M5" value="24.536708298525106" />
-      <entry key="M10" value="25.49942684390072" />
-      <entry key="M15" value="26.876245717711146" />
-      <entry key="M30" value="30.924649690940985" />
-      <entry key="H1" value="36.42372959089381" />
-      <entry key="H2" value="41.92576651993057" />
-      <entry key="H4" value="46.14606070933161" />
-      <entry key="D1" value="50.87968436778726" />
-      <entry key="W1" value="51.835905456102914" />
+      <entry key="MS100" value="0.9592641280916709" />
+      <entry key="MS500" value="1.0368586639483415" />
+      <entry key="S2" value="3.08100311141954" />
+      <entry key="S5" value="6.930848049821933" />
+      <entry key="S10" value="9.908029753203458" />
+      <entry key="S30" value="15.404312085146515" />
+      <entry key="S60" value="22.32732996921265" />
+      <entry key="M2" value="30.0448355302361" />
+      <entry key="M5" value="37.43078486646687" />
+      <entry key="M10" value="41.170803177147484" />
+      <entry key="M15" value="43.51350580571832" />
+      <entry key="M30" value="48.56752339350269" />
+      <entry key="H1" value="54.63341398990898" />
+      <entry key="H2" value="60.47577123005034" />
+      <entry key="H4" value="64.90016497362932" />
+      <entry key="D1" value="69.83480589773657" />
+      <entry key="W1" value="70.8293819437525" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -139,7 +140,7 @@
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;#4 on main&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/Admin/Desktop/B-i-t-p-l-n&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -228,6 +229,8 @@
       <workItem from="1796295972377" duration="9782000" />
       <workItem from="1796465302920" duration="4490000" />
       <workItem from="1796825117444" duration="4028000" />
+      <workItem from="1796907817751" duration="781000" />
+      <workItem from="1797005544307" duration="3377000" />
     </task>
     <task id="LOCAL-00001" summary="gọi api cho thống kê báo cáo">
       <option name="closed" value="true" />
@@ -253,7 +256,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796304318733</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="làm chức năng đăng nhập">
+      <option name="closed" value="true" />
+      <created>1796908013764</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1796908013764</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -283,15 +294,17 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
+    <MESSAGE value="Merge pull request #3 from minhhthuan2402/dev_duy&#10;&#10;Intergrate invoices API and regulation API into template frontend" />
     <MESSAGE value="gọi api cho thống kê báo cáo" />
-    <option name="LAST_COMMIT_MESSAGE" value="gọi api cho thống kê báo cáo" />
+    <MESSAGE value="làm chức năng đăng nhập" />
+    <option name="LAST_COMMIT_MESSAGE" value="làm chức năng đăng nhập" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" suspend="NONE" type="python-line">
           <url>file://$PROJECT_DIR$/eapp/index.py</url>
-          <line>390</line>
+          <line>458</line>
           <placement>INTER_LINE</placement>
           <option name="timeStamp" value="3" />
         </line-breakpoint>
@@ -299,7 +312,7 @@
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/B_i_t_p_l_n$index.coverage" NAME="index Coverage Results" MODIFIED="1796828169457" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eapp" />
+    <SUITE FILE_PATH="coverage/B_i_t_p_l_n$index.coverage" NAME="index Coverage Results" MODIFIED="1797005601357" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eapp" />
     <SUITE FILE_PATH="coverage/B_i_t_p_l_n$models.coverage" NAME="models Coverage Results" MODIFIED="1795781603098" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/eapp" />
   </component>
 </project>
