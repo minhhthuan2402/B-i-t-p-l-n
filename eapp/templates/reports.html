@@ -39,8 +39,8 @@
 
   <div class="col-auto">
     <select name="mode" class="form-select" onchange="this.form.submit()">
-      <option value="month" {% if mode == 'month' %}selected{% endif %}>Theo tháng</option>
-      <option value="day" {% if mode == 'day' %}selected{% endif %}>Theo ngày</option>
+      <option value="month" {% if mode =='month' %}selected{% endif %}>Theo tháng</option>
+      <option value="day" {% if mode =='day' %}selected{% endif %}>Theo ngày</option>
     </select>
   </div>
 
@@ -75,7 +75,7 @@
   {% if tab == 'revenue' %}
   <div class="row mt-4 justify-content-center">
     <div class="col-md-8">
-      <canvas id="myChart"></canvas>
+      <canvas id="myChart1"></canvas>
     </div>
   </div>
 
@@ -129,7 +129,7 @@
     </div>
     <div class="col-md-7">
       <div style="max-width: 450px; margin: 0 auto;">
-        <canvas id="myChart"></canvas>
+        <canvas id="myChart2"></canvas>
       </div>
     </div>
   </div>
