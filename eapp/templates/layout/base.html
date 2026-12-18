@@ -46,7 +46,8 @@
                         <input class="form-control bg-transparent border-0 shadow-none"
                                type="text"
                                placeholder="Tìm kiếm biển số xe, tên khách hàng, số điện thoại..."
-                               name="kw"/>
+                               name="kw",
+                               value="{{ request.args.get('kw', '') }}"/>/>
                     </div>
                     <button class="btn btn-primary text-nowrap" type="submit">Tìm</button>
                 </form>

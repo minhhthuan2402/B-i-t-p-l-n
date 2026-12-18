@@ -1,1 +1,126 @@
 {% extends 'layout/base.html' %}
+
+{% block title %}Trang chủ{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Tiếp nhận hôm nay</span>
+                    <i class="bi bi-car-front text-primary fs-5"></i>
+                </div>
+                <h3 class="mt-2">{{ today_count|default(0) }} <small class="text-muted fs-6">/ {{ max_vehicles|default(30) }} xe</small></h3>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar" style="width: {{ today_count|default(0) * 100 // max_vehicles|default(30) }}%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Xe chờ / đang sửa chữa</span>
+                    <i class="bi bi-wrench text-warning fs-5"></i>
+                </div>
+                <h3 class="mt-2">{{ waiting_repair }}</h3>
+                <small class="text-muted">Cần kỹ thuật viên lập phiếu sửa</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Chờ thanh toán</span>
+                    <i class="bi bi-credit-card text-primary fs-5"></i>
+                </div>
+                <h3 class="mt-2">{{ waiting_payment }}</h3>
+                <small class="text-muted">Phiếu sửa chữa đã xong, chờ thu tiền</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Doanh thu tháng này</span>
+                    <i class="bi bi-currency-dollar text-success fs-5"></i>
+                </div>
+                <h3 class="mt-2">{{ "{:,.0f}".format(monthly_revenue) }} đ</h3>
+                <small class="text-muted">Bao gồm thuế VAT {{ vat_rate|default(10) }}%</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <b>{% if kw %}Kết quả tìm kiếm: "{{ kw }}"{% else %}Phiếu tiếp nhận gần đây{% endif %}</b>
+        {% if kw or show_all %}
+            <a href="/" class="text-decoration-none">Thu gọn</a>
+        {% else %}
+            <a href="/?all=1" class="text-decoration-none">Xem tất cả &rarr;</a>
+        {% endif %}
+    </div>
+
+    {% if intakes %}
+    <table class="table table-hover mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>MÃ PTN</th>
+                <th>BIỂN SỐ</th>
+                <th>KHÁCH HÀNG</th>
+                <th>NGÀY NHẬN</th>
+                <th>TRẠNG THÁI</th>
+                <th>THAO TÁC</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in intakes %}
+            <tr>
+                <td><b>#PTN{{ p.id }}</b></td>
+                <td><span class="badge bg-light text-dark border">{{ p.vehicle.license_plate }}</span></td>
+                <td>
+                    <div><b>{{ p.vehicle.customer.full_name }}</b></div>
+                    <small class="text-muted">{{ p.vehicle.brand or '' }} - {{ 'Ô tô' if p.vehicle.vehicle_type == 'CAR' else 'Xe máy' }}</small>
+                </td>
+                <td>{{ p.received_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                    {% if p.status == 'DELIVERED' or (p.repair_order and p.repair_order.invoice and p.repair_order.invoice.status == 'PAID') %}
+                        <span class="badge bg-success">Đã thanh toán</span>
+                    {% elif p.status == 'CANCELLED' %}
+                        <span class="badge bg-secondary">Đã hủy</span>
+                    {% elif p.repair_order and p.repair_order.status == 'COMPLETED' %}
+                        <span class="badge bg-info text-dark">Chờ thanh toán</span>
+                    {% elif p.status == 'IN_REPAIR' %}
+                        <span class="badge bg-warning text-dark">Đang sửa</span>
+                    {% else %}
+                        <span class="badge bg-primary">Chờ sửa</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.status == 'DELIVERED' or (p.repair_order and p.repair_order.invoice and p.repair_order.invoice.status == 'PAID') %}
+                        Hoàn tất
+                    {% elif p.status == 'CANCELLED' %}
+                        Đã hủy
+                    {% elif p.repair_order and p.repair_order.status == 'COMPLETED' %}
+                        <a href="/invoices">Thu tiền</a>
+                    {% else %}
+                        <a href="/create-ticket">Lập phiếu</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-warning m-3">Không có phiếu tiếp nhận nào!</div>
+    {% endif %}
+</div>
+{% endblock %}

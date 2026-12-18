@@ -1,3 +1,4 @@
+
 from flask import redirect, render_template, request, jsonify, session, flash
 from flask_login import current_user, login_user, logout_user
 from functools import wraps
@@ -66,6 +67,8 @@ def database_error(error):
         return jsonify(RspCode='99', Message='Database error')
     if request.path.startswith('/api/admin/') and isinstance(error, IntegrityError):
         return jsonify(error='Du lieu trung lap hoac dang duoc tham chieu. Vui long kiem tra lai.'), 409
+    if request.path.startswith(('/api/vehicle-intakes', '/api/repair-orders')) and isinstance(error, IntegrityError):
+        return jsonify(error='Du lieu bi trung lap hoac thay doi dong thoi. Hay tai lai va thu lai.'), 409
     return jsonify(error='Khong the luu/lay du lieu. Vui long thu lai.'), 500
 
 
@@ -79,13 +82,70 @@ def api_login():
     user = dao.authenticate(username, password)
     if not user:
         return jsonify(error='Sai tai khoan, mat khau hoac tai khoan bi khoa.'), 401
-    if user.role not in ('CASHIER', 'ADMIN'):
-        return jsonify(error='Tai khoan khong co quyen su dung API thanh toan/quan ly quy dinh.'), 403
+    if user.role not in ('RECEPTIONIST', 'TECHNICIAN', 'CASHIER', 'ADMIN'):
+        return jsonify(error='Tai khoan khong co quyen su dung he thong.'), 403
     session.clear()
     login_user(user)
     session['csrf_token'] = secrets.token_hex(32)
     return jsonify(user={'id': user.id, 'full_name': user.full_name, 'role': user.role},
                    csrf_token=session['csrf_token'])
+
+
+# Chuc nang 1: tiep nhan xe.
+@app.route('/api/vehicle-intakes', methods=['GET', 'POST'])
+@roles_required('RECEPTIONIST', 'TECHNICIAN', 'ADMIN')
+def vehicle_intakes():
+    if request.method == 'POST':
+        intake = dao.create_vehicle_intake(json_body(), current_user.id)
+        return jsonify(message='Tiep nhan xe thanh cong.',
+                       ticket_code=intake.id,
+                       data=dao.intake_to_dict(intake)), 201
+    intakes = dao.load_vehicle_intakes(status=request.args.get('status'), page=get_page(),
+                                       kw=request.args.get('kw'))
+    return jsonify(data=[dao.intake_to_dict(intake) for intake in intakes])
+
+
+@app.route('/api/vehicle-intakes/<int:intake_id>')
+@roles_required('RECEPTIONIST', 'TECHNICIAN', 'ADMIN')
+def vehicle_intake_detail(intake_id):
+    return jsonify(data=dao.intake_to_dict(dao.get_vehicle_intake(intake_id)))
+
+
+# Linh kien dang kinh doanh va so luong ton de ky thuat vien chon khi sua xe.
+@app.route('/api/technician/parts')
+@technician_required
+def technician_parts():
+    parts = dao.load_parts(kw=request.args.get('kw'),
+                           category_id=request.args.get('category_id'),
+                           active='true', page=get_page())
+    return jsonify(data=[dao.part_to_dict(part) for part in parts])
+
+
+# Chuc nang 2: ky thuat vien lap va hoan thanh phieu sua chua.
+@app.route('/api/repair-orders', methods=['GET', 'POST'])
+@technician_required
+def technician_repair_orders():
+    if request.method == 'POST':
+        order = dao.create_repair_order(json_body(), current_user.id)
+        return jsonify(message='Lap phieu sua chua thanh cong.',
+                       data=dao.repair_order_to_dict(order)), 201
+    orders = dao.load_technician_repair_orders(current_user.id,
+                                               status=request.args.get('status'), page=get_page())
+    return jsonify(data=[dao.repair_order_to_dict(order) for order in orders])
+
+
+@app.route('/api/repair-orders/<int:order_id>', methods=['GET', 'PATCH'])
+@technician_required
+def technician_repair_order_detail(order_id):
+    if request.method == 'PATCH':
+        body = json_body()
+        dao.check_fields(body, ('status',), ('status',))
+        if body['status'] != 'COMPLETED':
+            raise dao.PaymentError('Chi ho tro chuyen trang thai sang COMPLETED.')
+        order = dao.complete_repair_order(order_id, current_user.id)
+    else:
+        order = dao.get_technician_repair_order(order_id, current_user.id)
+    return jsonify(data=dao.repair_order_to_dict(order))
 
 
 @app.route('/api/auth/logout', methods=['POST'])
@@ -269,7 +329,18 @@ def admin_intake_capacity():
 def index():
     if not current_user.is_authenticated:
         return redirect('/login')
-    return render_template('index.html')
+
+    kw = request.args.get('kw')
+    show_all = request.args.get('all')
+    limit = None if kw or show_all else 6
+
+    return render_template('index.html',
+                           intakes=dao.load_intakes(kw=kw, limit=limit),
+                           waiting_repair=dao.count_waiting_repair(),
+                           waiting_payment=dao.count_waiting_payment(),
+                           monthly_revenue=dao.monthly_revenue(),
+                           kw=kw,
+                           show_all=show_all)
 
 
 @app.route('/login')
@@ -300,20 +371,17 @@ def logout_process():
     session.clear()
     return redirect('/login')
 
-
 @app.route('/repair-intake')
 def repair_intake():
     if not current_user.is_authenticated or current_user.role != 'RECEPTIONIST':
         return redirect('/')
     return render_template('repair-intake.html')
 
-
 @app.route('/create-ticket')
 def create_ticket():
     if not current_user.is_authenticated or current_user.role != 'TECHNICIAN':
         return redirect('/')
     return render_template('create-ticket.html')
-
 
 @app.route('/invoices')
 def invoices_view():
@@ -412,8 +480,6 @@ def common_responses():
         }
     except dao.ApiError:
         return {}
-
-
 
 if __name__ == '__main__':
     with app.app_context():
